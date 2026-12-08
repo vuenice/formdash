@@ -1,4 +1,4 @@
-import type { FormStep } from "@formdash/types";
+import type { FormStep } from "../types/index.js";
 import type { EvaluatedFormState } from "./evaluator.js";
 
 export interface StepNavigationState {

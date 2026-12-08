@@ -1,4 +1,4 @@
-import type { FormDefinition } from "@formdash/types";
+import type { FormDefinition } from "../types/index.js";
 import { validateSubmission, type ValidationResult } from '@formdash/core'
 import { evaluateRules } from "../logic/evaluator.js";
 

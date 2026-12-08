@@ -1,6 +1,6 @@
 import { Kysely } from "kysely";
 import type { Database } from "../db/tables.js";
-import type { FormDefinition } from "@formdash/types";
+import type { FormDefinition } from "../types/index.js";
 import { validateSubmission, type ValidationResult } from "./validator.js";
 
 export interface SubmitHandlerOptions {

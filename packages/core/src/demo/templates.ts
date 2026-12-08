@@ -1,4 +1,4 @@
-import type { FormDefinition } from "@formdash/types";
+import type { FormDefinition } from "../types/index.js";
 
 // 1. Default: 1-Click Basic Contact Form (Zero Friction)
 export const basicContactForm: FormDefinition = {

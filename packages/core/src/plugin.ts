@@ -1,5 +1,5 @@
 import { basicContactForm, leadGenTemplate } from './demo/templates.js';
-import type { FormDefinition } from '@formdash/types';
+import type { FormDefinition } from './types/index.js';
 
 export interface BlockKitResponse {
     blocks: Array<Record<string, any>>;
