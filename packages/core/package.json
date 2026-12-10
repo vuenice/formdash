@@ -35,7 +35,7 @@
   "author": "Swapnil Maheshwari",
   "license": "MIT",
   "dependencies": {
-    "@formdash/types": "workspace: *",
+    "@formdash/types": "^0.1.0",
     "kysely": "^0.27.4",
     "zod": "^4.6.7"
   },
