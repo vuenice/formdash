@@ -1,4 +1,4 @@
-import type { FormDefinition, FormField } from "@formdash/types";
+import type { FormDefinition, FormField } from "../types/index.js";
 
 export interface ValidationResult {
     isValid: boolean;
