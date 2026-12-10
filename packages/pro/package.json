@@ -29,8 +29,8 @@
   "author": "Swapnil Maheshwari",
   "license": "SEE LICENSE IN LICENSE.md",
   "dependencies": {
-    "@formdash/types": "workspace:*",
-    "@formdash/core": "workspace:*"
+    "@formdash/types": "^0.1.0",
+    "@formdash/core": "^0.2.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
