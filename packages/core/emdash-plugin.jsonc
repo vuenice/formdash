@@ -2,7 +2,7 @@
     "$schema": "https://emdashcms.com/schemas/plugin.json",
     "slug": "formdash",
     "name": "Formdash Form Builder",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Drag-and-drop form builder with conditional logic and multi-step forms for EmDash",
     "author": "Swapnil Maheshwari",
     "license": "MIT",
