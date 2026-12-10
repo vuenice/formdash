@@ -29,6 +29,7 @@
   "author": "Swapnil Maheshwari",
   "license": "SEE LICENSE IN LICENSE.md",
   "dependencies": {
+    "@formdash/types": "^0.1.0",
     "zod": "^4.6.7",
     "@formdash/core": "^0.2.0"
   },
