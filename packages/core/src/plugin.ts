@@ -1,5 +1,5 @@
-import { basicContactForm, leadGenTemplate } from './demo/templates.js';
-import type { FormDefinition } from '@formdash/types';
+import { type TemplateKey, BUILTIN_TEMPLATES } from './demo/templates.js';
+import { createCopyFromTemplate, deleteSavedForm, duplicateSavedForm, getSavedForm, listSavedForms, renameSavedForm, resetSavedForm, upsertSavedForm } from './plugin/store.js';
 
 export interface BlockKitResponse {
     blocks: Array<Record<string, any>>;
@@ -11,6 +11,7 @@ export interface EmDashRouteContext {
         action_id?: string;
         page?: string;
         values?: Record<string, any>;
+        value?: unknown;
     };
     settings?: {
         get: <T>(key: string) => Promise<T | null>;
@@ -20,7 +21,8 @@ export interface EmDashRouteContext {
         get: <T>(key: string) => Promise<T | null>;
         set: <T>(key: string, value: T) => Promise<void>;
     };
-    siteUrl?: string;
+    site?: { url?: string };
+    request?: { url: string };
 }
 
 /*
@@ -31,7 +33,7 @@ export const formdashPlugin = {
     id: 'formdash',
     displayName: 'Formdash Form Builder',
     description: 'Drag-and-drop form builder with conditional logic and multi-step forms for EmDash',
-    version: '0.1.0',
+    version: '0.2.0',
     entrypoint: '@formdash/core',
     format: 'standard' as const,
     capabilities: ['network:request', 'email:send', 'content:read', 'content:write'],
@@ -54,121 +56,331 @@ export const formdashPlugin = {
             handler: async (ctx: EmDashRouteContext): Promise<BlockKitResponse> => {
                 const input = ctx.input || {};
 
-                const getForm = async (): Promise<FormDefinition | null> => {
-                    if (ctx.settings?.get) {
-                        try {
-                            return await ctx.settings.get('active_form');
-                        } catch { /* fallback */ }
-                    }
-                    if (ctx.kv?.get) {
-                        try {
-                            return await ctx.kv.get('active_form');
-                        } catch { /* fallback */ }
-                    }
-                    return (globalThis as any)._formdash_active_form || null;
-                };
+                // const getForm = async (): Promise<FormDefinition | null> => {
+                //     if (ctx.settings?.get) {
+                //         try {
+                //             return await ctx.settings.get('active_form');
+                //         } catch { /* fallback */ }
+                //     }
+                //     if (ctx.kv?.get) {
+                //         try {
+                //             return await ctx.kv.get('active_form');
+                //         } catch { /* fallback */ }
+                //     }
+                //     return (globalThis as any)._formdash_active_form || null;
+                // };
 
-                const saveForm = async (form: FormDefinition) => {
-                    if (ctx.settings?.set) {
-                        try { await ctx.settings.set('active_form', form); } catch { /* fallback */ }
-                    }
-                    if (ctx.kv?.set) {
-                        try { await ctx.kv.set('active_form', form); } catch { /* fallback */ }
-                    }
-                    (globalThis as any)._formdash_active_form = form;
-                };
+                // const saveForm = async (form: FormDefinition) => {
+                //     if (ctx.settings?.set) {
+                //         try { await ctx.settings.set('active_form', form); } catch { /* fallback */ }
+                //     }
+                //     if (ctx.kv?.set) {
+                //         try { await ctx.kv.set('active_form', form); } catch { /* fallback */ }
+                //     }
+                //     (globalThis as any)._formdash_active_form = form;
+                // };
 
-                // Handle "Create Basic Contact Form" action
-                if (input.type === 'block_action' && input.action_id === 'create_basic_form') {
-                    await saveForm(basicContactForm);
+                let copiedForm = null;
+                if (input.type === 'block_action' && input.action_id === 'template_menu') {
+                    const val = String(input.value || '');
+                    if (val.startsWith('copy:')) {
+                        const tplKey = val.replace('copy:', '') as TemplateKey;
+                        copiedForm = await createCopyFromTemplate(ctx, tplKey);
+                    }
                 }
 
-                // Handle "Create Lead Gen with Logic" action
-                if (input.type === 'block_action' && input.action_id === 'create_lead_form') {
-                    await saveForm(leadGenTemplate);
+                let renamingForm = null;
+                if (input.type === 'block_action' && input.action_id === 'form_menu') {
+                    const [action, formId] = String(input.value || '').split(':');
+                    if (action === 'copy') copiedForm = await duplicateSavedForm(ctx, formId);
+                    if (action === 'rename') renamingForm = await getSavedForm(ctx, formId);
+                    if (action === 'reset') await resetSavedForm(ctx, formId);
+                    if (action === 'delete') await deleteSavedForm(ctx, formId);
                 }
 
-                // Handle "+ Add Field" action
-                if (input.type === 'block_action' && input.action_id === 'add_phone_field') {
-                    const currentForm = (await getForm()) || basicContactForm;
-                    const updatedForm: FormDefinition = {
-                        ...currentForm,
+                let isImporting = false;
+                let importError = '';
+                if (input.type === 'block_action' && input.action_id === 'open_import') {
+                    isImporting = true;
+                }
+                if (input.type === 'form_submit' && input.action_id?.startsWith('submit_rename:')) {
+                    const formId = input.action_id.replace('submit_rename:', '');
+                    const newTitle = String(input.values?.new_title || '');
+                    await renameSavedForm(ctx, formId, newTitle);
+                }
+                if (input.type === 'form_submit' && input.action_id === 'submit_import') {
+                    try {
+                        const parsed = JSON.parse(String(input.values?.schema_json || '{}'));
+                        copiedForm = await upsertSavedForm(ctx, {
+                            ...parsed,
+                            id: undefined
+                        });
+                    } catch {
+                        isImporting = true;
+                        importError = 'Invalid JSON format. Please check and try again.';
+                    }
+                }
+                const origin = (ctx.request?.url ? new URL(ctx.request.url).origin : '') || ctx.site?.url || '';
+                const savedForms = await listSavedForms(ctx);
+                const blocks: Array<Record<string, any>> = [
+                    { type: 'header', text: 'Formdash' },
+                    {
+                        type: 'section',
+                        text: `Saved Forms: ${savedForms.length} · Start from scratch or clone a starter template below.`,
+                    },
+                    {
+                        type: 'actions',
+                        elements: [
+                            {
+                                type: 'link',
+                                label: 'Start From Scratch',
+                                appearance: 'primary',
+                                target: {
+                                    kind: 'external',
+                                    url: `${origin}/admin/formdash?mode=scratch`,
+                                },
+                            },
+                            {
+                                type: 'button',
+                                action_id: 'open_import',
+                                label: 'Import JSON',
+                            },
+                            {
+                                type: 'button',
+                                action_id: 'refresh',
+                                label: 'Refresh',
+                            },
+                        ],
+                    },
+                ];
+                // 1. Launch Banner if form create from 'Make a copy' or 'Import'
+                if (copiedForm) {
+                    blocks.push({
+                        type: 'banner',
+                        title: 'Copy Created',
+                        description: `"${copiedForm.title}" is saved in My Forms.`,
+                    });
+                    blocks.push({
+                        type: 'actions',
+                        elements: [
+                            {
+                                type: 'link',
+                                label: 'Open',
+                                appearance: 'primary',
+                                target: {
+                                    kind: 'external',
+                                    url: `${origin}/admin/formdash?formId=${encodeURIComponent(copiedForm.id)}`,
+                                },
+                            },
+                        ],
+                    });
+                }
+
+                // 2. Inline Rename Form Block
+                if (renamingForm) {
+                    blocks.push({
+                        type: 'form',
+                        submit: { label: 'Save Name', action_id: `submit_rename:${renamingForm.id}` },
                         fields: [
-                            ...currentForm.fields,
                             {
-                                id: `fld_phone_${Date.now()}`,
-                                type: 'phone',
-                                name: 'phone',
-                                label: 'Phone Number',
-                                placeholder: '+1 (555) 000-0000',
-                                width: 'full',
-                                validation: { required: false },
+                                type: 'text_input',
+                                action_id: 'new_title',
+                                label: `Rename "${renamingForm.title}"`,
+                                initial_value: renamingForm.title,
                             },
                         ],
-                    };
-                    await saveForm(updatedForm);
+                    });
                 }
 
-                // Fetch the currently active form
-                const activeForm = await getForm();
-                const baseUrl = ctx.siteUrl || '';
-                const studioUrl = `${baseUrl}/admin/formdash`;
-
-                // No form yet — show zero-friction starter
-                if (!activeForm) {
-                    return {
-                        blocks: [
-                            { type: 'header', text: 'Formdash' },
-                            { type: 'section', text: 'Create your first form. Choose a starter template below.' },
+                // 3. Inline Import JSON Form Block
+                if (isImporting) {
+                    if (importError) {
+                        blocks.push({
+                            type: 'banner',
+                            variant: 'error',
+                            title: 'Import Failed', description: importError
+                        });
+                    }
+                    blocks.push({
+                        type: 'form',
+                        submit: {
+                            label: 'Import Form',
+                            action_id: 'submit_import'
+                        },
+                        fields: [
                             {
-                                type: 'actions',
-                                elements: [
-                                    {
-                                        type: 'button',
-                                        action_id: 'create_basic_form',
-                                        label: 'Basic Contact Form',
-                                        style: 'primary',
-                                    },
-                                    {
-                                        type: 'button',
-                                        action_id: 'create_lead_form',
-                                        label: 'Lead Gen with Conditional Logic',
-                                    },
-                                ],
+                                type: 'text_input',
+                                action_id: 'schema_json',
+                                label: 'Paste Form JSON',
+                                placeholder: '{"title": "My Form", "fields": []}',
+                                multiline: true,
                             },
                         ],
-                    };
+                    });
                 }
 
-                // Form exists — show management controls
-                return {
-                    blocks: [
-                        { type: 'header', text: activeForm.title },
+                // 4. 3 Column Starter Templates
+                blocks.push({
+                    type: 'divider'
+                });
+                blocks.push({
+                    type: 'header',
+                    text: 'Starter Templates'
+                });
+                blocks.push({
+                    type: 'columns',
+                    columns: Object.values(BUILTIN_TEMPLATES).map((tpl) => [
+                        {
+                            type: 'header',
+                            text: tpl.label
+                        },
                         {
                             type: 'section',
-                            text: `Status: ${activeForm.status} · ${activeForm.fields.length} fields · Embed: <Formdash formId="${activeForm.slug}" />`,
+                            text: `${tpl.description}(${tpl.form.fields.length} fields)`
                         },
                         {
                             type: 'actions',
                             elements: [
                                 {
                                     type: 'link',
-                                    label: 'Open Visual Studio',
-                                    appearance: 'primary',
+                                    label: 'Open',
+                                    appearance: 'secondary',
                                     target: {
                                         kind: 'external',
-                                        url: studioUrl,
+                                        url: `${origin}/admin/formdash?template=${tpl.key}`,
                                     },
                                 },
                                 {
-                                    type: 'button',
-                                    action_id: 'create_basic_form',
-                                    label: 'Reset to Basic Contact',
+                                    type: 'menu',
+                                    action_id: 'template_menu',
+                                    label: '⁞',
+                                    items: [{
+                                        label: 'Make a Copy',
+                                        value: `copy:${tpl.key}`
+                                    }],
                                 },
                             ],
                         },
-                    ],
-                };
+                    ]),
+                });
+
+                // 5. My Forms Table
+                blocks.push({
+                    type: 'divider'
+                });
+                blocks.push({
+                    type: 'header',
+                    text: 'My Forms'
+                });
+                if (savedForms.length === 0) {
+                    blocks.push({
+                        type: 'empty',
+                        title: 'No saved forms yet',
+                        description: 'Click "Start from Scratch" or copy a template above.',
+                    });
+                } else {
+                    blocks.push({
+                        type: 'table',
+                        page_action_id: 'form_page',
+                        columns: [
+                            {
+                                key: 'title',
+                                label: 'Form Name',
+                                format: 'text'
+                            },
+                            {
+                                key: 'slug',
+                                label: 'Short Code',
+                                format: 'code'
+                            },
+                            {
+                                key: 'origin',
+                                label: 'Source',
+                                format: 'badge'
+                            },
+                            {
+                                key: 'fields',
+                                label: 'Fields',
+                                format: 'number'
+                            },
+                            {
+                                key: 'open',
+                                label: 'Studio',
+                                format: 'element'
+                            },
+                            {
+                                key: 'actions',
+                                label: 'More',
+                                format: 'element'
+                            },
+                        ],
+                        rows: savedForms.map((f) => ({
+                            title: f.title,
+                            slug: `<Formdash formId="${f.slug}" />`,
+                            origin: f.originTemplate || 'scratch',
+                            fields: f.fields.length,
+                            open: {
+                                type: 'link',
+                                label: 'Open',
+                                appearance: 'secondary',
+                                target: {
+                                    kind: 'external',
+                                    url: `${origin}/admin/formdash?formId=${encodeURIComponent(f.id)}`,
+                                },
+                            },
+                            actions: {
+                                type: 'menu',
+                                action_id: 'form_menu',
+                                label: '⁞',
+                                items: [
+                                    {
+                                        label: 'Make a Copy', value: `copy:${f.id}`
+                                    },
+                                    {
+                                        label: 'Rename', value: `rename:${f.id}`
+                                    },
+                                    {
+                                        label: 'Reset', value: `reset:${f.id}`
+                                    },
+                                    {
+                                        label: 'Delete', value: `delete:${f.id}`
+                                    },
+                                ],
+                            },
+                        })),
+                    });
+                }
+                return { blocks };
+            }
+        },
+        'forms-get': {
+            permission: 'plugins:manage',
+            methods: ['GET'],
+            handler: async (ctx: EmDashRouteContext) => {
+                const id = ctx.request?.url ? new URL(ctx.request.url).searchParams.get('id') || '' : '';
+                return { form: await getSavedForm(ctx, id) };
+            },
+        },
+        'forms-clone': {
+            permission: 'plugins:manage',
+            methods: ['POST'],
+            handler: async (ctx: any) => {
+                const templateKey = ctx.input?.templateKey as TemplateKey;
+                return { form: await createCopyFromTemplate(ctx, templateKey) };
+            },
+        },
+        'forms-save': {
+            permission: 'plugins:manage',
+            methods: ['POST'],
+            handler: async (ctx: any) => {
+                return { form: await upsertSavedForm(ctx, ctx.input || {}) };
+            },
+        },
+        'forms-reset': {
+            permission: 'plugins:manage',
+            methods: ['POST'],
+            handler: async (ctx: any) => {
+                return { form: await resetSavedForm(ctx, String(ctx.input?.id || '')) };
             },
         },
     },

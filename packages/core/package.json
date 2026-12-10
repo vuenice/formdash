@@ -1,6 +1,6 @@
 {
   "name": "@formdash/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Core engine and EmDash CMS plugin for Formdash",
   "type": "module",
   "main": "./dist/index.js",
@@ -35,7 +35,7 @@
   "author": "Swapnil Maheshwari",
   "license": "MIT",
   "dependencies": {
-    "@formdash/types": "^0.1.0",
+    "@formdash/types": "workspace: *",
     "kysely": "^0.27.4",
     "zod": "^4.6.7"
   },

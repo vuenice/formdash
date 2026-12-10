@@ -113,3 +113,70 @@ export const leadGenTemplate: FormDefinition = {
         enableTurnstile: true,
     },
 };
+
+// 3. Feedback Template
+export const feedbackTemplate: FormDefinition = {
+    id: 'form_feedback',
+    slug: 'feedback',
+    title: 'Feedback & Rating',
+    status: 'published',
+    isMultiStep: false,
+    steps: [],
+    fields: [
+        {
+            id: 'fld_feedback_name',
+            type: 'text',
+            name: 'full_name',
+            label: 'Full Name',
+            width: 'half',
+            validation: { required: true },
+        },
+        {
+            id: 'fld_rating',
+            type: 'rating',
+            name: 'rating',
+            label: 'Rating',
+            width: 'third',
+            validation: { required: false },
+        },
+        {
+            id: 'fld_comments',
+            type: 'textarea',
+            name: 'comments',
+            label: 'Comments',
+            width: 'full',
+            validation: { required: false },
+        }
+    ],
+    rules: [],
+    settings: {
+        submitButtonText: 'Submit Feedback',
+        successMessage: 'Your feedback has been successfully submitted.',
+        enableHoneypot: true,
+        enableTurnstile: true,
+
+    }
+}
+
+export const BUILTIN_TEMPLATES = {
+    basic_contact: {
+        key: 'basic_contact' as const,
+        label: 'Basic Contact',
+        description: 'Simple name, email & message form.',
+        form: basicContactForm,
+    },
+    lead_gen: {
+        key: 'lead_gen' as const,
+        label: 'Lead Gen',
+        description: 'Smart quote form with conditional logic.',
+        form: leadGenTemplate,
+    },
+    feedback: {
+        key: 'feedback' as const,
+        label: 'Feedback & Rating',
+        description: 'Collect customer ratings & comments.',
+        form: feedbackTemplate,
+    },
+};
+
+export type TemplateKey = keyof typeof BUILTIN_TEMPLATES;
