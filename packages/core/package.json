@@ -10,6 +10,10 @@
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
     },
+    "./db/migrations": {
+      "import": "./dist/db/migrations.js",
+      "types": "./dist/db/migrations.d.ts"
+    },
     "./pages/formdash.astro": "./src/pages/formdash.astro",
     "./pages/formdash/preview.astro": "./src/pages/formdash/preview.astro",
     "./pages/preview.astro": "./src/pages/formdash/preview.astro",
@@ -35,7 +39,6 @@
   "author": "Swapnil Maheshwari",
   "license": "MIT",
   "dependencies": {
-    "@formdash/types": "^0.1.0",
     "kysely": "^0.27.4",
     "zod": "^4.6.7"
   },

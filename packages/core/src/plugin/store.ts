@@ -1,5 +1,5 @@
 import { BUILTIN_TEMPLATES, type TemplateKey } from "../demo/templates.js";
-import type { FormDefinition } from "@formdash/types";
+import type { FormDefinition } from "../types/index.js";
 
 export interface StudioField {
     id: string;

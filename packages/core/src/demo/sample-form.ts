@@ -1,4 +1,4 @@
-import type { FormDefinition } from "@formdash/types";
+import type { FormDefinition } from "../types/index.js";
 
 export const sampleLeadForm: FormDefinition = {
     id: 'form_lead_qualification',

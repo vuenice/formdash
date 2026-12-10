@@ -1,4 +1,4 @@
-import type { Condition, ConditionalRule, FormField } from '@formdash/types';
+import type { Condition, ConditionalRule, FormField } from '../types/index.js';
 
 export interface EvaluatedFormState {
     hiddenFieldIds: Set<string>;
