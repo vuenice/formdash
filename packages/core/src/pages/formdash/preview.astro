@@ -8,11 +8,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Form Preview - Formdash</title>
     <style is:global>
-      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
       body {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-                     "Helvetica Neue", Arial, sans-serif;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
         background: #f3f4f6;
         color: #111827;
         min-height: 100vh;
@@ -61,7 +68,9 @@
         max-width: 520px;
         background: #fff;
         border-radius: 12px;
-        box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 6px 16px rgba(0,0,0,.06);
+        box-shadow:
+          0 1px 3px rgba(0, 0, 0, 0.06),
+          0 6px 16px rgba(0, 0, 0, 0.06);
         padding: 40px;
         height: fit-content;
       }
@@ -109,7 +118,9 @@
         font-family: inherit;
         color: #111827;
         background: #fff;
-        transition: border-color 150ms ease, box-shadow 150ms ease;
+        transition:
+          border-color 150ms ease,
+          box-shadow 150ms ease;
         line-height: 1.5;
       }
       .fd-input::placeholder,
@@ -121,7 +132,7 @@
       .fd-textarea:focus {
         outline: none;
         border-color: #3b82f6;
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
       }
       .fd-textarea {
         resize: vertical;
@@ -174,7 +185,9 @@
       }
 
       /* Honeypot */
-      .fd-hp { display: none !important; }
+      .fd-hp {
+        display: none !important;
+      }
 
       /* Success state */
       .fd-success {
@@ -185,7 +198,9 @@
         padding: 24px;
         text-align: center;
       }
-      .fd-success.visible { display: block; }
+      .fd-success.visible {
+        display: block;
+      }
       .fd-success-title {
         font-size: 16px;
         font-weight: 600;
@@ -199,89 +214,306 @@
     </style>
   </head>
   <body>
-
     <!-- Thin preview indicator bar -->
     <div class="preview-bar">
       <span class="preview-bar-text">Form preview</span>
-      <a class="preview-bar-link" href="/admin/formdash">Back to editor</a>
+      <a class="preview-bar-link" id="backToEditor" href="/admin/formdash">
+        Back to editor
+      </a>
     </div>
 
     <!-- The actual form page as users will see it -->
     <div class="preview-page">
       <form class="fd-form" id="previewForm" novalidate>
-        <h1 class="fd-form-title">Project Estimate & Lead Gen</h1>
-        <p class="fd-form-desc">Tell us about your requirements for an instant quote.</p>
+        <h1 class="fd-form-title" id="previewTitle"></h1>
+        <p class="fd-form-desc" id="previewDesc"></p>
 
         <!-- Honeypot -->
-        <input type="text" name="_fd_hp" class="fd-hp" tabindex="-1" autocomplete="off" />
+        <input
+          type="text"
+          name="_fd_hp"
+          class="fd-hp"
+          tabindex="-1"
+          autocomplete="off"
+        />
 
-        <div class="fd-row">
-          <div class="fd-field">
-            <label class="fd-label">Your Full Name <span class="fd-required">*</span></label>
-            <input class="fd-input" type="text" name="full_name" placeholder="John Doe" required />
-          </div>
-          <div class="fd-field">
-            <label class="fd-label">Business Email <span class="fd-required">*</span></label>
-            <input class="fd-input" type="email" name="email" placeholder="john@company.com" required />
-          </div>
-        </div>
+        <!-- Dynamic Fields Container -->
+        <div id="previewFields"></div>
 
-        <div class="fd-field">
-          <label class="fd-label">Service Needed <span class="fd-required">*</span></label>
-          <select class="fd-select" name="service_type" id="serviceSelect" required>
-            <option value="">Select a service...</option>
-            <option value="web_dev">Web Development</option>
-            <option value="design">UI/UX Design</option>
-            <option value="enterprise">Enterprise Custom Migration</option>
-          </select>
-        </div>
-
-        <div class="fd-field" id="companySizeField" style="display:none;">
-          <label class="fd-label">Company Size <span class="fd-required">*</span></label>
-          <select class="fd-select" name="company_size" required>
-            <option value="">Select size...</option>
-            <option value="mid">50 - 250 Employees</option>
-            <option value="large">250+ Employees</option>
-          </select>
-        </div>
-
-        <div class="fd-field">
-          <label class="fd-label">Brief Project Summary</label>
-          <textarea class="fd-textarea" name="project_notes" placeholder="Tell us about your goals and timeline..."></textarea>
-        </div>
-
-        <button type="submit" class="fd-submit">Request Estimate</button>
+        <button type="submit" class="fd-submit" id="submitBtn">
+          Submit
+        </button>
 
         <div class="fd-success" id="successMsg">
           <div class="fd-success-title">Request received</div>
-          <div class="fd-success-text">Our team will reach out shortly with your estimate.</div>
+          <div class="fd-success-text">Our team will reach out shortly.</div>
         </div>
       </form>
     </div>
 
     <script is:inline>
-      // Conditional logic: show Company Size when Enterprise is selected
-      document.getElementById("serviceSelect").addEventListener("change", function() {
-        var field = document.getElementById("companySizeField");
-        field.style.display = this.value === "enterprise" ? "block" : "none";
+      var STORAGE_KEY = "formdash_draft_form";
+      var params = new URLSearchParams(window.location.search);
+      var formId = params.get("formId");
+      var activeKey = formId ? "formdash_draft_" + formId : STORAGE_KEY;
+
+      if (formId) {
+        var backLink = document.getElementById("backToEditor");
+        if (backLink)
+          backLink.href =
+            "/admin/formdash?formId=" + encodeURIComponent(formId);
+      }
+
+      var fallbackForm = {
+        title: "Project Estimate & Lead Gen",
+        description: "Tell us about your requirements for an instant quote.",
+        fields: [
+          {
+            id: "fld_name",
+            label: "Your Full Name",
+            type: "text",
+            required: true,
+            hasLogic: false,
+            placeholder: "John Doe",
+          },
+          {
+            id: "fld_email",
+            label: "Business Email",
+            type: "email",
+            required: true,
+            hasLogic: false,
+            placeholder: "john@company.com",
+          },
+          {
+            id: "fld_service",
+            label: "Service Needed",
+            type: "select",
+            required: true,
+            hasLogic: false,
+            options: ["Web Dev", "UI/UX", "Enterprise Migration"],
+          },
+          {
+            id: "fld_company",
+            label: "Company Size (Enterprise Only)",
+            type: "select",
+            required: true,
+            hasLogic: true,
+            options: ["50-250", "250+"],
+          },
+        ],
+      };
+
+      async function getFormSchema() {
+        try {
+          var raw = formId
+            ? localStorage.getItem(activeKey)
+            : localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.fields)) return parsed;
+          }
+        } catch (e) {}
+
+        if (formId) {
+          try {
+            var res = await fetch(
+              "/_emdash/api/plugins/formdash/forms-get?id=" +
+                encodeURIComponent(formId),
+              {
+                headers: { "X-EmDash-Request": "1" },
+              },
+            );
+            var json = await res.json();
+            if (json && json.data && json.data.form) return json.data.form;
+          } catch (e) {}
+        }
+
+        return fallbackForm;
+      }
+
+      function createFieldInput(field) {
+        if (field.type === "textarea") {
+          var ta = document.createElement("textarea");
+          ta.className = "fd-textarea";
+          ta.name = field.id;
+          ta.placeholder = field.placeholder || "";
+          if (field.required) ta.required = true;
+          return ta;
+        }
+
+        if (field.type === "select") {
+          var sel = document.createElement("select");
+          sel.className = "fd-select";
+          sel.name = field.id;
+          sel.id = field.id;
+          if (field.required) sel.required = true;
+
+          var defOpt = document.createElement("option");
+          defOpt.value = "";
+          defOpt.textContent = "Select an option...";
+          sel.appendChild(defOpt);
+
+          var opts =
+            Array.isArray(field.options) && field.options.length
+              ? field.options
+              : ["Option 1", "Option 2"];
+          opts.forEach(function (optText) {
+            var opt = document.createElement("option");
+            opt.value = optText;
+            opt.textContent = optText;
+            sel.appendChild(opt);
+          });
+          return sel;
+        }
+
+        if (field.type === "checkbox") {
+          var wrap = document.createElement("label");
+          wrap.style.cssText =
+            "display:flex;align-items:center;gap:8px;font-size:14px;color:#374151;cursor:pointer;";
+          var cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.name = field.id;
+          if (field.required) cb.required = true;
+          var txt = document.createElement("span");
+          txt.textContent = field.placeholder || "Yes, I confirm";
+          wrap.appendChild(cb);
+          wrap.appendChild(txt);
+          return wrap;
+        }
+
+        if (field.type === "stripe_payment") {
+          var box = document.createElement("div");
+          box.className = "fd-input";
+          box.style.cssText =
+            "background:#f9fafb;color:#6b7280;font-size:14px;";
+          box.textContent = "Card details (Stripe Checkout Preview)";
+          return box;
+        }
+
+        if (field.type === "rating") {
+          var ratingBox = document.createElement("select");
+          ratingBox.className = "fd-select";
+          ratingBox.name = field.id;
+          [
+            "",
+            "5 - Excellent",
+            "4 - Good",
+            "3 - Average",
+            "2 - Fair",
+            "1 - Poor",
+          ].forEach(function (r, idx) {
+            var o = document.createElement("option");
+            o.value = r;
+            o.textContent = idx === 0 ? "Select rating..." : r;
+            ratingBox.appendChild(o);
+          });
+          return ratingBox;
+        }
+
+        var input = document.createElement("input");
+        input.className = "fd-input";
+        input.name = field.id;
+        input.placeholder = field.placeholder || "";
+        input.type =
+          field.type === "phone"
+            ? "tel"
+            : field.type === "signature"
+              ? "text"
+              : field.type || "text";
+        if (field.type === "signature" && !input.placeholder) {
+          input.placeholder = "Type your full name as signature";
+        }
+        if (field.required) input.required = true;
+        return input;
+      }
+
+      function evaluateConditionalLogic() {
+        var serviceEl =
+          document.getElementById("fld_service") ||
+          document.querySelector("#previewFields select");
+        var val = serviceEl ? String(serviceEl.value || "").toLowerCase() : "";
+        var shouldShow = val.indexOf("enterprise") !== -1;
+        document
+          .querySelectorAll("[data-conditional='true']")
+          .forEach(function (wrapper) {
+            wrapper.style.display = shouldShow ? "block" : "none";
+          });
+      }
+
+      async function renderPreview() {
+        var schema = await getFormSchema();
+        document.getElementById("previewTitle").textContent =
+          schema.title || "Untitled Form";
+        document.getElementById("previewDesc").textContent =
+          schema.description || "";
+        document.getElementById("successMsg").classList.remove("visible");
+        document.getElementById("submitBtn").style.display = "block";
+
+        var container = document.getElementById("previewFields");
+        container.innerHTML = "";
+        container.style.display = "block";
+
+        (schema.fields || []).forEach(function (field) {
+          var wrapper = document.createElement("div");
+          wrapper.className = "fd-field";
+          if (field.hasLogic) {
+            wrapper.setAttribute("data-conditional", "true");
+            wrapper.style.display = "none";
+          }
+
+          var label = document.createElement("label");
+          label.className = "fd-label";
+          label.textContent = field.label || "Untitled Field";
+          if (field.required) {
+            var star = document.createElement("span");
+            star.className = "fd-required";
+            star.textContent = " *";
+            label.appendChild(star);
+          }
+
+          wrapper.appendChild(label);
+          wrapper.appendChild(createFieldInput(field));
+          container.appendChild(wrapper);
+        });
+
+        var serviceEl =
+          document.getElementById("fld_service") ||
+          document.querySelector("#previewFields select");
+        if (serviceEl) {
+          serviceEl.addEventListener("change", evaluateConditionalLogic);
+        }
+        evaluateConditionalLogic();
+      }
+
+      window.addEventListener("storage", function (e) {
+        if (e.key === activeKey || e.key === STORAGE_KEY) renderPreview();
       });
 
-      // Form submission
-      document.getElementById("previewForm").addEventListener("submit", function(e) {
-        e.preventDefault();
-        // Validate
-        var inputs = this.querySelectorAll("[required]");
-        for (var i = 0; i < inputs.length; i++) {
-          if (!inputs[i].value) {
-            inputs[i].focus();
-            return;
+      document
+        .getElementById("previewForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          var wrappers = document.querySelectorAll("#previewFields .fd-field");
+          for (var i = 0; i < wrappers.length; i++) {
+            if (wrappers[i].style.display === "none") continue;
+            var reqEl = wrappers[i].querySelector("[required]");
+            if (reqEl) {
+              var missing =
+                reqEl.type === "checkbox"
+                  ? !reqEl.checked
+                  : !String(reqEl.value || "").trim();
+              if (missing) {
+                reqEl.focus();
+                return;
+              }
+            }
           }
-        }
-        // Show success
-        var fields = this.querySelectorAll(".fd-field, .fd-row, .fd-submit");
-        for (var j = 0; j < fields.length; j++) fields[j].style.display = "none";
-        document.getElementById("successMsg").classList.add("visible");
-      });
+          document.getElementById("previewFields").style.display = "none";
+          document.getElementById("submitBtn").style.display = "none";
+          document.getElementById("successMsg").classList.add("visible");
+        });
+
+      renderPreview();
     </script>
   </body>
 </html>
