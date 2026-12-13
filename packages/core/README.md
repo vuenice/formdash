@@ -1,8 +1,8 @@
-# Formdash (`@formdash/core`)
+# Formdash (`@vuenice/formdash-core`)
 
 > Drag-and-drop visual form builder, conditional logic engine, and EmDash CMS plugin for Astro.
 
-[![npm version](https://img.shields.io/npm/v/@formdash/core.svg)](https://www.npmjs.com/package/@formdash/core)
+[![npm version](https://img.shields.io/npm/v/@vuenice/formdash-core.svg)](https://www.npmjs.com/package/@vuenice/formdash-core)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ---
@@ -22,9 +22,9 @@
 ## Installation
 
 ```bash
-pnpm add @formdash/core @formdash/types
+pnpm add @vuenice/formdash-core @formdash/types
 # or
-npm install @formdash/core @formdash/types
+npm install @vuenice/formdash-core @formdash/types
 ```
 
 ---
@@ -41,7 +41,7 @@ import cloudflare from "@astrojs/cloudflare";
 import react from "@astrojs/react";
 import emdash from "emdash/astro";
 import { d1, r2 } from "@emdash-cms/cloudflare";
-import formdashPlugin, { formdashIntegration } from "@formdash/core";
+import formdashPlugin, { formdashIntegration } from "@vuenice/formdash-core";
 
 export default defineConfig({
   output: "server",
@@ -76,8 +76,8 @@ To render a live form on any page of your Astro site:
 
 ```astro
 ---
-import Formdash from "@formdash/core/components/Formdash.astro";
-import { basicContactForm } from "@formdash/core";
+import Formdash from "@vuenice/formdash-core/components/Formdash.astro";
+import { basicContactForm } from "@vuenice/formdash-core";
 ---
 
 <Layout title="Contact Us">
@@ -95,7 +95,7 @@ Create an API endpoint at `src/pages/api/formdash/submit.ts`:
 
 ```ts
 import type { APIRoute } from "astro";
-import { handleFormDashSubmit } from "@formdash/core";
+import { handleFormDashSubmit } from "@vuenice/formdash-core";
 
 export const POST: APIRoute = async ({ request, locals }) => {
   // locals.runtime.env.DB contains your Cloudflare D1 database binding
@@ -124,7 +124,7 @@ formdashIntegration({
 Formdash follows a modular monorepo architecture:
 
 - **`@formdash/types`**: Shared Zod schemas and TypeScript interfaces.
-- **`@formdash/core`**: Studio UI, Astro router injection, Kysely database migrations, submission validator, and runtime.
+- **`@vuenice/formdash-core`**: Studio UI, Astro router injection, Kysely database migrations, submission validator, and runtime.
 - **`@formdash/pro`**: Advanced field types (Stripe payments, signature pads, file uploads).
 
 ---

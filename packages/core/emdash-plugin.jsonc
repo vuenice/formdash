@@ -6,14 +6,14 @@
     "description": "Drag-and-drop form builder with conditional logic and multi-step forms for EmDash",
     "author": "Swapnil Maheshwari",
     "license": "MIT",
-    "entrypoint": "@formdash/core",
+    "entrypoint": "@vuenice/formdash-core",
 
     // Required capabilities for database and routes
     "capabilities": ["network:request", "email:send", "content:read", "content:write"],
 
     // Database migrations
     "migrations": {
-        "module": "@formdash/core/db/migrations"
+        "module": "@vuenice/formdash-core/db/migrations"
     },
 
     // Admin Dashboard menu registration

@@ -32,20 +32,20 @@ export function formdashIntegration(options: FormdashIntegrationOptions = {}): A
   const previewRoute = options.previewRoute || '/admin/formdash/preview';
 
   return {
-    name: '@formdash/core',
+    name: '@vuenice/formdash-core',
     hooks: {
       'astro:config:setup': ({ injectRoute }: AstroConfigSetupOptions) => {
         // 1. Auto-inject Formdash Studio
         injectRoute({
           pattern: studioRoute,
-          entrypoint: '@formdash/core/pages/formdash.astro',
+          entrypoint: '@vuenice/formdash-core/pages/formdash.astro',
           prerender: false,
         });
 
         // 2. Auto-inject Formdash Live Preview
         injectRoute({
           pattern: previewRoute,
-          entrypoint: '@formdash/core/pages/formdash/preview.astro',
+          entrypoint: '@vuenice/formdash-core/pages/formdash/preview.astro',
           prerender: false,
         });
       },
