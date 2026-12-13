@@ -18,6 +18,8 @@
 
 **Formdash** is a modular form builder plugin for **EmDash CMS** featuring a 3-column Visual Form Studio, starter templates, persistent form storage, live dynamic preview, conditional logic, and multi-step form support.
 
+> **Note:** The root repository is a private monorepo workspace and is not published to npm. Only `@formdash/core`, `@formdash/pro`, and `@formdash/types` are published as npm packages.
+
 ### Key Features
 
 - **EmDash Admin Integration (Block Kit):** Manage saved forms, clone immutable starter templates, rename inline, reset to template defaults, or delete copies directly inside EmDash Admin (`/_emdash/admin/plugins/formdash/forms`).
@@ -28,24 +30,24 @@
 
 ---
 
-## Monorepo Structure
+## Packages
 
-| Package / App | Description |
-| :--- | :--- |
-| `packages/core` (`@formdash/core`) | EmDash plugin entrypoint, Block Kit admin UI, Visual Studio &amp; Preview routes, `<Formdash />` component, D1 migrations, and submission handler. |
-| `packages/pro` (`@formdash/pro`) | Conditional logic evaluator, multi-step router, smart server validator, and webhook dispatcher. |
-| `packages/types` (`@formdash/types`) | Shared Zod schemas and TypeScript models (`FormDefinition`, `FormField`, `ConditionalRule`). |
-| `apps/demo` | Standalone Astro demo app with SQLite testbed. |
+| Package | Published to npm | Description |
+| :--- | :---: | :--- |
+| [`@formdash/core`](./packages/core) | Yes | EmDash plugin entrypoint, Block Kit admin UI, Visual Studio &amp; Preview routes, `<Formdash />` component, D1 migrations, and submission handler. |
+| [`@formdash/pro`](./packages/pro) | Yes | Conditional logic evaluator, multi-step router, smart server validator, and webhook dispatcher. |
+| [`@formdash/types`](./packages/types) | Yes | Shared Zod schemas and TypeScript models (`FormDefinition`, `FormField`, `ConditionalRule`). |
 
 ---
 
 ## Quick Start
 
-### 1. Install &amp; Build
+### 1. Install in Your EmDash Project
 
 ```bash
-pnpm install
-pnpm build
+pnpm add @formdash/core
+# Optional Pro features (conditional logic, multi-step, webhooks):
+pnpm add @formdash/pro
 ```
 
 ### 2. Integrate with EmDash (`astro.config.mjs`)
@@ -79,10 +81,11 @@ import Formdash from "@formdash/core/components/Formdash.astro";
 
 ---
 
-## Scripts
+## Monorepo Development
 
 ```bash
-pnpm build      # Build all workspace packages
+pnpm install    # Install workspace dependencies
+pnpm build      # Build all packages
 pnpm typecheck  # Run TypeScript checks across packages
 pnpm dev        # Start development watchers
 ```
