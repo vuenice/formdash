@@ -23,6 +23,9 @@ coverage/
 # Applications
 apps/
 
+# Private Packages
+packages/pro/
+
 # Frameworks & Tooling
 .astro/
 .cache/
