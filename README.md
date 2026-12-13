@@ -35,7 +35,6 @@
 | Package | Published to npm | Description |
 | :--- | :---: | :--- |
 | [`@formdash/core`](./packages/core) | Yes | EmDash plugin entrypoint, Block Kit admin UI, Visual Studio &amp; Preview routes, `<Formdash />` component, D1 migrations, and submission handler. |
-| [`@formdash/pro`](./packages/pro) | Yes | Conditional logic evaluator, multi-step router, smart server validator, and webhook dispatcher. |
 | [`@formdash/types`](./packages/types) | Yes | Shared Zod schemas and TypeScript models (`FormDefinition`, `FormField`, `ConditionalRule`). |
 
 ---
@@ -45,9 +44,9 @@
 ### 1. Install in Your EmDash Project
 
 ```bash
-pnpm add @formdash/core
-# Optional Pro features (conditional logic, multi-step, webhooks):
-pnpm add @formdash/pro
+pnpm add @vuenice/formdash-core @formdash/types
+# or
+npm install @vuenice/formdash-core @formdash/types
 ```
 
 ### 2. Integrate with EmDash (`astro.config.mjs`)
