@@ -44,9 +44,9 @@
 ### 1. Install in Your EmDash Project
 
 ```bash
-pnpm add @vuenice/formdash-core @formdash/types
+pnpm add @vuenice/formdash-core
 # or
-npm install @vuenice/formdash-core @formdash/types
+npm install @vuenice/formdash-core
 ```
 
 ### 2. Integrate with EmDash (`astro.config.mjs`)
