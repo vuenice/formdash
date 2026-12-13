@@ -36,7 +36,6 @@
 | `packages/pro` (`@formdash/pro`) | Conditional logic evaluator, multi-step router, smart server validator, and webhook dispatcher. |
 | `packages/types` (`@formdash/types`) | Shared Zod schemas and TypeScript models (`FormDefinition`, `FormField`, `ConditionalRule`). |
 | `apps/demo` | Standalone Astro demo app with SQLite testbed. |
-| `apps/my-emdash-site` | Local EmDash CMS site running Astro + Cloudflare D1/R2 bindings. |
 
 ---
 
