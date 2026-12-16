@@ -5,27 +5,8 @@ export const sampleLeadForm: FormDefinition = {
     slug: 'get-quote',
     title: 'Project Discovery & Estimate',
     status: 'published',
+    steps: [],
     isMultiStep: false,
-    steps: [
-        {
-            id: 'step_contact',
-            title: 'Contact Details',
-            description: 'Tell us who you are so we can send your quote.',
-            order: 1,
-        },
-        {
-            id: 'step_scope',
-            title: 'Project Scope',
-            description: 'Help us understand your requirements.',
-            order: 2,
-        },
-        {
-            id: 'step_review',
-            title: 'Additional Notes',
-            description: 'Any specific timelines or questions?',
-            order: 3,
-        },
-    ],
     fields: [
         // step 1: Contact info
         {
@@ -92,26 +73,11 @@ export const sampleLeadForm: FormDefinition = {
             validation: { required: false },
         },
     ],
-    // Conditional Logic: Show company size only if service type === 'enterprise'
-    rules: [
-        {
-            id: 'rule_show_enterprise',
-            action: 'show',
-            targetFieldId: 'fld_company_size',
-            combinator: 'AND',
-            conditions: [
-                {
-                    fieldId: 'fld_service',
-                    operator: 'equals',
-                    value: 'enterprise',
-                },
-            ],
-        },
-    ],
+    rules: [],
     settings: {
         submitButtonText: 'Submit Discovery Form',
         successMessage: 'Discovery submitted! Our sales engineering team will reach out shortly.',
         enableHoneypot: true,
-        enableTurnstile: true,
+        enableTurnstile: false,
     },
 };
