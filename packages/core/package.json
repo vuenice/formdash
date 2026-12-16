@@ -26,7 +26,7 @@
   ],
   "scripts": {
     "prebuild": "node ../../scripts/sync-types.mjs core",
-    "build": "tsc",
+    "build": "node init && tsc",
     "pretypecheck": "node ../../scripts/sync-types.mjs core",
     "typecheck": "tsc --noEmit",
     "clean": "rimraf dist"
