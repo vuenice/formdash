@@ -268,8 +268,8 @@ importers:
 
   packages/pro:
     dependencies:
-      '@formdash/core':
-        specifier: 0.1.0
+      '@vuenice/formdash-core':
+        specifier: 0.2.0
         version: link:../core
       zod:
         specifier: ^4.6.7

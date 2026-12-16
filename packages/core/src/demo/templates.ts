@@ -42,11 +42,11 @@ export const basicContactForm: FormDefinition = {
         submitButtonText: 'Send Message',
         successMessage: 'Thanks for reaching out! We will get back to you shortly.',
         enableHoneypot: true,
-        enableTurnstile: true
+        enableTurnstile: false,
     },
 };
 
-// 2. Template: Lead Qualification (with conditional logic)
+// 2. Template: Lead Qualification
 export const leadGenTemplate: FormDefinition = {
     id: 'form_lead_gen',
     slug: 'get-quote',
@@ -83,34 +83,21 @@ export const leadGenTemplate: FormDefinition = {
             ],
             validation: { required: true },
         },
-        // Condiitonal Field
         {
-            id: 'fld_lead_company_size',
-            type: 'select',
-            name: 'company_size',
-            label: 'Company Size (Enterprise Only)',
+            id: 'fld_event_registration',
+            type: 'text',
+            name: 'event_registration',
+            label: 'Event Registration',
             width: 'full',
-            options: [
-                { label: '50 - 250 Employees', value: 'mid' },
-                { label: '250+ Employees', value: 'large' },
-            ],
             validation: { required: true },
         },
     ],
-    rules: [
-        {
-            id: 'rule_show_enterprise',
-            action: 'show',
-            targetFieldId: 'fld_lead_company_size',
-            combinator: 'AND',
-            conditions: [{ fieldId: 'fld_lead_service', operator: 'equals', value: 'enterprise' }],
-        },
-    ],
+    rules: [],
     settings: {
-        submitButtonText: 'Request Estimate',
-        successMessage: 'Your quote request has been received.',
+        submitButtonText: 'Register Event',
+        successMessage: 'Event Registration request has been received.',
         enableHoneypot: true,
-        enableTurnstile: true,
+        enableTurnstile: false,
     },
 };
 
@@ -133,10 +120,17 @@ export const feedbackTemplate: FormDefinition = {
         },
         {
             id: 'fld_rating',
-            type: 'rating',
+            type: 'radio',
             name: 'rating',
             label: 'Rating',
             width: 'third',
+            options:[
+               { label: '1', value: 'poor' },
+               { label: '2', value: 'fair' },
+               { label: '3', value: 'Average' },
+               { label: '4', value: 'good' },
+               { label: '5', value: 'Excellent' },
+            ],
             validation: { required: false },
         },
         {
@@ -153,8 +147,7 @@ export const feedbackTemplate: FormDefinition = {
         submitButtonText: 'Submit Feedback',
         successMessage: 'Your feedback has been successfully submitted.',
         enableHoneypot: true,
-        enableTurnstile: true,
-
+        enableTurnstile: false,
     }
 }
 
