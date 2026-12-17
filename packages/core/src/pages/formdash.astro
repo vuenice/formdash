@@ -325,17 +325,6 @@
         color: var(--gray-400);
         pointer-events: none;
       }
-      .logic-indicator {
-        display: inline-block;
-        font-size: 11px;
-        color: var(--amber-700);
-        background: var(--amber-50);
-        border: 1px solid var(--amber-100);
-        padding: 2px 8px;
-        border-radius: var(--radius-sm);
-        margin-top: 6px;
-        font-weight: 500;
-      }
 
       /* ------------------------------------------------------------------ */
       /*  INSPECTOR                                                          */
@@ -796,31 +785,6 @@
             <span class="plus">+</span>
           </div>
         </div>
-        <div class="palette-section-label">Pro</div>
-        <div class="palette-group">
-          <div
-            class="palette-item"
-            onclick="addField('stripe_payment', 'Payment')"
-          >
-            <span>Stripe Payment</span>
-            <span class="pro-tag">PRO</span>
-          </div>
-          <div class="palette-item" onclick="addField('file', 'File Upload')">
-            <span>File Upload</span>
-            <span class="pro-tag">PRO</span>
-          </div>
-          <div class="palette-item" onclick="addField('rating', 'Rating')">
-            <span>Rating</span>
-            <span class="pro-tag">PRO</span>
-          </div>
-          <div
-            class="palette-item"
-            onclick="addField('signature', 'Signature')"
-          >
-            <span>Signature</span>
-            <span class="pro-tag">PRO</span>
-          </div>
-        </div>
       </aside>
 
       <!-- CENTER: LIVE FORM CANVAS -->
@@ -884,7 +848,6 @@
           label: "Your Full Name",
           type: "text",
           required: true,
-          hasLogic: false,
           placeholder: "John Doe",
         },
         {
@@ -892,7 +855,6 @@
           label: "Business Email",
           type: "email",
           required: true,
-          hasLogic: false,
           placeholder: "john@company.com",
         },
         {
@@ -900,7 +862,6 @@
           label: "Service Needed",
           type: "select",
           required: true,
-          hasLogic: false,
           options: ["Web Dev", "UI/UX", "Enterprise Migration"],
         },
         {
@@ -908,7 +869,6 @@
           label: "Company Size (Enterprise Only)",
           type: "select",
           required: true,
-          hasLogic: true,
           options: ["50-250", "250+"],
         },
       ];
@@ -968,9 +928,6 @@
               : field.type === "textarea"
                 ? "Enter text..."
                 : field.placeholder || "User input...";
-          const lg = field.hasLogic
-            ? '<div class="logic-indicator">Conditional: shown when Service Needed = Enterprise Migration</div>'
-            : "";
           card.innerHTML =
             '<div class="field-card-header">' +
             '<span class="field-card-label">' +
@@ -985,8 +942,7 @@
             "</div>" +
             '<div class="field-preview-input">' +
             pv +
-            "</div>" +
-            lg;
+            "</div>";
           container.appendChild(card);
         });
         persistDraft(markUnsaved);
@@ -1005,7 +961,6 @@
           label: defaultLabel,
           type,
           required: false,
-          hasLogic: false,
           placeholder: "",
         };
         if (type === "select")
@@ -1086,9 +1041,6 @@
           (activeTab === "properties" ? " active" : "") +
           '" data-tab="properties" onclick="switchTab(\'properties\')">Properties</button>' +
           '<button class="insp-tab' +
-          (activeTab === "logic" ? " active" : "") +
-          '" data-tab="logic" onclick="switchTab(\'logic\')">Logic</button>' +
-          '<button class="insp-tab' +
           (activeTab === "validation" ? " active" : "") +
           '" data-tab="validation" onclick="switchTab(\'validation\')">Validation</button>' +
           "</div>";
@@ -1162,32 +1114,6 @@
           '<label class="toggle"><input type="checkbox" id="toggleReq"' +
           (field.required ? " checked" : "") +
           ' /><span class="toggle-slider"></span></label>';
-        html += "</div>";
-        html += "</div></div>";
-        html += "</div>";
-
-        // Logic panel
-        html +=
-          '<div class="insp-panel' +
-          (activeTab === "logic" ? " is-active" : "") +
-          '" data-panel="logic">';
-        html += '<div class="insp-card is-logic">';
-        html += '<div class="insp-card-head">Visibility Rule</div>';
-        html += '<div class="insp-card-body">';
-        html += '<div class="insp-row">';
-        html += '<label class="insp-label">Show this field</label>';
-        html += '<select class="insp-input" id="editLogic">';
-        html +=
-          '<option value="none"' +
-          (!field.hasLogic ? " selected" : "") +
-          ">Always</option>";
-        html +=
-          '<option value="enterprise"' +
-          (field.hasLogic ? " selected" : "") +
-          '>When "Service Needed" = Enterprise</option>';
-        html += "</select>";
-        html +=
-          '<p class="insp-hint">When a rule is active, this field stays hidden until the condition is met.</p>';
         html += "</div>";
         html += "</div></div>";
         html += "</div>";
@@ -1305,13 +1231,6 @@
         document
           .getElementById("toggleReqV")
           .addEventListener("change", syncRequired);
-
-        document
-          .getElementById("editLogic")
-          .addEventListener("change", function (e) {
-            field.hasLogic = e.target.value !== "none";
-            renderCanvas();
-          });
       }
 
       // ================================================================

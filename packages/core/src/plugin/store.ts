@@ -6,7 +6,6 @@ export interface StudioField {
     label: string;
     type: string;
     required: boolean;
-    hasLogic: boolean;
     placeholder?: string;
     options?: string[];
 }
@@ -42,16 +41,12 @@ function getKv(ctx:any) {
 
 /* Convert FormDefiniton (core schema) -> Studio UI Fields */
 export function templateToStudioFields(form: FormDefinition): StudioField[] {
-    const conditionalIds = new Set(
-        (form.rules || []).filter((r) => r.action === 'show').map((r) => r.targetFieldId)
-    );
 
     return (form.fields || []).map((f) => ({
         id: f.id,
         label: f.label,
         type: f.type,
         required: Boolean(f.validation?.required),
-        hasLogic: conditionalIds.has(f.id),
         placeholder: f.placeholder || '',
         ...(f.options ? { options: f.options.map((o) => o.label)} : {}),
     }));
