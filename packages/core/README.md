@@ -108,14 +108,25 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
 ## Integration Options
 
-Customize the auto-injected routes:
+Customize the auto-injected routes or opt out of anonymous telemetry:
 
 ```js
 formdashIntegration({
   studioRoute: "/custom-admin/studio",
   previewRoute: "/custom-admin/form-preview",
+  telemetry: false, // optional: disable anonymous usage telemetry
 })
 ```
+
+---
+
+## Anonymous Telemetry
+
+Formdash collects minimal, anonymous build-time usage telemetry (package version, OS/Node version, which Formdash functions and field types are used—never form titles, field labels, user submissions, or IPs).
+
+You can disable telemetry at any time:
+- Set `telemetry: false` in `formdashIntegration({ telemetry: false })`
+- Or set `DO_NOT_TRACK=1` or `FORMDASH_TELEMETRY_DISABLED=1` in your environment.
 
 ---
 

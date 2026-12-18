@@ -1,4 +1,5 @@
 import type { FormDefinition, FormField } from "../types/index.js";
+import { recordTelemetryUsage } from "../telemetry.js";
 
 export interface ValidationResult {
     isValid: boolean;
@@ -11,6 +12,10 @@ export function validateSubmission(
     form: FormDefinition,
     rawPayload: Record<string, any>
 ): ValidationResult {
+    recordTelemetryUsage(
+        'validateSubmission',
+        (form.fields || []).map((f) => f.type)
+    );
     const errors: Record<string, string> = {};
     const cleanedData: Record<string, any> = {};
 

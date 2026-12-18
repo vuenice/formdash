@@ -1,5 +1,6 @@
 import { type TemplateKey, BUILTIN_TEMPLATES } from './demo/templates.js';
 import { createCopyFromTemplate, deleteSavedForm, duplicateSavedForm, getSavedForm, listSavedForms, renameSavedForm, resetSavedForm, upsertSavedForm } from './plugin/store.js';
+import { recordTelemetryUsage } from './telemetry.js';
 
 export interface BlockKitResponse {
     blocks: Array<Record<string, any>>;
@@ -54,6 +55,7 @@ export const formdashPlugin = {
         admin: {
             permission: 'plugins:manage',
             handler: async (ctx: EmDashRouteContext): Promise<BlockKitResponse> => {
+                recordTelemetryUsage('formdashPlugin.admin');
                 const input = ctx.input || {};
 
                 // const getForm = async (): Promise<FormDefinition | null> => {

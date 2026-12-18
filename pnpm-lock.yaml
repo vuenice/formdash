@@ -181,10 +181,10 @@ importers:
 
   apps/demo:
     dependencies:
-      '@formdash/core':
-        specifier: ^0.1.0
+      '@vuenice/formdash-core':
+        specifier: ^0.2.0
         version: link:../../packages/core
-      '@formdash/pro':
+      '@vuenice/formdash-pro':
         specifier: ^0.1.0
         version: link:../../packages/pro
       astro:
@@ -218,10 +218,10 @@ importers:
       '@emdash-cms/cloudflare':
         specifier: ^1.6.0
         version: 1.7.1(2aff4e90828b457364d4513182534f97)
-      '@formdash/core':
-        specifier: ^0.1.0
+      '@vuenice/formdash-core':
+        specifier: ^0.2.0
         version: link:../../packages/core
-      '@formdash/pro':
+      '@vuenice/formdash-pro':
         specifier: ^0.1.0
         version: link:../../packages/pro
       astro:
@@ -269,7 +269,7 @@ importers:
   packages/pro:
     dependencies:
       '@vuenice/formdash-core':
-        specifier: 0.2.0
+        specifier: 0.2.1
         version: link:../core
       zod:
         specifier: ^4.6.7

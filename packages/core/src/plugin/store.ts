@@ -1,4 +1,5 @@
 import { BUILTIN_TEMPLATES, type TemplateKey } from "../demo/templates.js";
+import { recordTelemetryUsage } from "../telemetry.js";
 import type { FormDefinition } from "../types/index.js";
 
 export interface StudioField {
@@ -85,6 +86,10 @@ export async function createCopyFromTemplate(
     };
 
     await getKv(ctx).set(`${FORM_PREFIX}${record.id}`, record);
+    recordTelemetryUsage(
+        `createCopyFromTemplate:${templateKey}`,
+        record.fields.map((f) => f.type)
+    );
     return record;
 }
 
@@ -102,6 +107,10 @@ export async function duplicateSavedForm(ctx:any, sourceId: string): Promise<Sav
         updatedAt: new Date().toISOString(),
     };
     await getKv(ctx).set(`${FORM_PREFIX}${copy.id}`, copy);
+    recordTelemetryUsage(
+        'duplicateSavedForm',
+        copy.fields.map((f) => f.type)
+    );
     return copy;
 }
 
@@ -120,6 +129,10 @@ export async function upsertSavedForm(ctx:any, payload: Partial<SavedFormRecord>
         updatedAt: new Date().toISOString(),
     };
     await getKv(ctx).set(`${FORM_PREFIX}${id}`, record);
+    recordTelemetryUsage(
+        'upsertSavedForm',
+        record.fields.map((f) => f.type)
+    );
     return record;
 }
 
@@ -129,6 +142,7 @@ export async function renameSavedForm(ctx:any, id: string, newTitle: string): Pr
     existing.title = newTitle.trim();
     existing.updatedAt = new Date().toISOString();
     await getKv(ctx).set(`${FORM_PREFIX}${id}`, existing);
+    recordTelemetryUsage('resetSavedForm', existing.fields.map((f) => f.type));
     return existing;    
 }
 
@@ -145,9 +159,11 @@ export async function resetSavedForm(ctx:any, id: string): Promise<SavedFormReco
     }
     existing.updatedAt = new Date().toISOString();
     await getKv(ctx).set(`${FORM_PREFIX}${id}`, existing);
+    recordTelemetryUsage('resetSavedForm', existing.fields.map((f) => f.type));
     return existing;
 }
 
 export async function deleteSavedForm(ctx:any, id: string): Promise<void> {
+    recordTelemetryUsage('deleteSavedForm');
     await getKv(ctx).delete(`${FORM_PREFIX}${id}`);    
 }
