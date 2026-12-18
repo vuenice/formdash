@@ -1,6 +1,7 @@
 import { Kysely } from "kysely";
 import type { Database } from "../db/tables.js";
 import type { FormDefinition } from "../types/index.js";
+import { recordTelemetryUsage } from "../telemetry.js";
 import { validateSubmission, type ValidationResult } from "./validator.js";
 
 export interface SubmitHandlerOptions {
@@ -17,6 +18,7 @@ export async function handleFormDashSubmit(
     db: Kysely<Database>,
     options: SubmitHandlerOptions = {}
 ): Promise<Response> {
+    recordTelemetryUsage('handleFormDashSubmit');
     // 1. Only allow POST requests
     if (request.method !== 'POST') {
         return new Response(JSON.stringify({
@@ -66,6 +68,10 @@ export async function handleFormDashSubmit(
         }
 
         const formDefinition: FormDefinition = JSON.parse(formRecord.schema_json);
+        recordTelemetryUsage(
+            options.customValidator ? 'handleFormDashSubmit:customValidator' : 'handleFormDashSubmit',
+            (formDefinition.fields || []).map((f) => f.type)
+        );
 
         // 3. Validate Submission (using smart validator if provided, else fallback to core validator)
         const rawPayload = { ...data, _fd_hp };

@@ -1,6 +1,8 @@
 import { Kysely, sql } from "kysely";
+import { recordTelemetryUsage } from "../telemetry.js";
 
 export async function up(db:Kysely<any>): Promise<void> {
+    recordTelemetryUsage('migrations.up');
     //  1. Create Forms Table
     await db.schema
         .createTable('formdash_forms')

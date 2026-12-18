@@ -1,0 +1,12 @@
+name = "formdash-telemetry"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Use "https://eu.i.posthog.com" if your PostHog project is in the EU Cloud
+POSTHOG_HOST = "https://eu.i.posthog.com"
+NPM_PACKAGE = "@vuenice/formdash-core"
+
+# Runs every day at 02:00 UTC to pull daily npm download counts into PostHog
+[triggers]
+crons = ["0 2 * * *"]
