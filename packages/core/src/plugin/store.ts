@@ -142,7 +142,7 @@ export async function renameSavedForm(ctx:any, id: string, newTitle: string): Pr
     existing.title = newTitle.trim();
     existing.updatedAt = new Date().toISOString();
     await getKv(ctx).set(`${FORM_PREFIX}${id}`, existing);
-    recordTelemetryUsage('resetSavedForm', existing.fields.map((f) => f.type));
+    recordTelemetryUsage('renameSavedForm', existing.fields.map((f) => f.type));
     return existing;    
 }
 

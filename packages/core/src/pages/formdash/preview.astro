@@ -177,6 +177,43 @@
         background: #030712;
       }
 
+      /* Error & choice layout */
+      .fd-field.has-error .fd-input,
+      .fd-field.has-error .fd-textarea,
+      .fd-field.has-error .fd-select {
+        border-color: #ef4444;
+      }
+      .fd-error {
+        display: none;
+        font-size: 12px;
+        color: #ef4444;
+        margin-top: 6px;
+      }
+      .fd-error.visible {
+        display: block;
+      }
+      .fd-radio-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      .fd-radio-group.layout-inline {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 10px 20px;
+      }
+      .fd-radio-group.layout-grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 16px;
+      }
+      @media (max-width: 480px) {
+        .fd-radio-group.layout-grid-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+
       /* Help text */
       .fd-help {
         font-size: 13px;
@@ -362,7 +399,86 @@
           return sel;
         }
 
+        if (field.type === "radio") {
+          var radioGroup = document.createElement("div");
+          var rOpts =
+            Array.isArray(field.options) && field.options.length
+              ? field.options
+              : ["Option 1", "Option 2"];
+          var maxLen = 0;
+          rOpts.forEach(function (optItem) {
+            var lbl = typeof optItem === "string" ? optItem : optItem.label;
+            var len = String(lbl || "").trim().length;
+            if (len > maxLen) maxLen = len;
+          });
+          var layoutClass =
+            rOpts.length <= 6 && maxLen <= 10
+              ? " layout-inline"
+              : rOpts.length === 4 && maxLen <= 28
+                ? " layout-grid-2"
+                : "";
+          radioGroup.className = "fd-radio-group" + layoutClass;
+
+          rOpts.forEach(function (optItem, idx) {
+            var optLabel =
+              typeof optItem === "string" ? optItem : optItem.label;
+            var optVal = typeof optItem === "string" ? optItem : optItem.value;
+            var rWrap = document.createElement("label");
+            rWrap.style.cssText =
+              "display:flex;align-items:center;gap:8px;font-size:14px;color:#374151;cursor:pointer;";
+            var rInput = document.createElement("input");
+            rInput.type = "radio";
+            rInput.name = field.id;
+            rInput.value = optVal;
+            if (field.required && idx === 0) rInput.required = true;
+            var rSpan = document.createElement("span");
+            rSpan.textContent = optLabel;
+
+            rWrap.appendChild(rInput);
+            rWrap.appendChild(rSpan);
+            radioGroup.appendChild(rWrap);
+          });
+          return radioGroup;
+        }
+
         if (field.type === "checkbox") {
+          if (Array.isArray(field.options) && field.options.length > 0) {
+            var cbGroup = document.createElement("div");
+            var cbMaxLen = 0;
+            field.options.forEach(function (optItem) {
+              var lbl = typeof optItem === "string" ? optItem : optItem.label;
+              var len = String(lbl || "").trim().length;
+              if (len > cbMaxLen) cbMaxLen = len;
+            });
+            var cbLayoutClass =
+              field.options.length <= 6 && cbMaxLen <= 10
+                ? " layout-inline"
+                : field.options.length === 4 && cbMaxLen <= 28
+                  ? " layout-grid-2"
+                  : "";
+            cbGroup.className = "fd-radio-group" + cbLayoutClass;
+
+            field.options.forEach(function (optItem) {
+              var optLabel =
+                typeof optItem === "string" ? optItem : optItem.label;
+              var optVal =
+                typeof optItem === "string" ? optItem : optItem.value;
+              var cWrap = document.createElement("label");
+              cWrap.style.cssText =
+                "display:flex;align-items:center;gap:8px;font-size:14px;color:#374151;cursor:pointer;";
+              var cInput = document.createElement("input");
+              cInput.type = "checkbox";
+              cInput.name = field.id;
+              cInput.value = optVal;
+              var cSpan = document.createElement("span");
+              cSpan.textContent = optLabel;
+              cWrap.appendChild(cInput);
+              cWrap.appendChild(cSpan);
+              cbGroup.appendChild(cWrap);
+            });
+            return cbGroup;
+          }
+
           var wrap = document.createElement("label");
           wrap.style.cssText =
             "display:flex;align-items:center;gap:8px;font-size:14px;color:#374151;cursor:pointer;";
@@ -411,6 +527,9 @@
         (schema.fields || []).forEach(function (field) {
           var wrapper = document.createElement("div");
           wrapper.className = "fd-field";
+          wrapper.dataset.fieldType = field.type || "text";
+          wrapper.dataset.fieldLabel = field.label || "This field";
+          wrapper.dataset.required = field.required ? "true" : "false";
 
           var label = document.createElement("label");
           label.className = "fd-label";
@@ -422,8 +541,12 @@
             label.appendChild(star);
           }
 
+          var errorEl = document.createElement("div");
+          errorEl.className = "fd-error";
+
           wrapper.appendChild(label);
           wrapper.appendChild(createFieldInput(field));
+          wrapper.appendChild(errorEl);
           container.appendChild(wrapper);
         });
       }
@@ -432,25 +555,119 @@
         if (e.key === activeKey || e.key === STORAGE_KEY) renderPreview();
       });
 
+      function showFieldError(wrapper, message, focusEl) {
+        wrapper.classList.add("has-error");
+        var errEl = wrapper.querySelector(".fd-error");
+        if (errEl) {
+          errEl.textContent = message;
+          errEl.classList.add("visible");
+        }
+        return focusEl || wrapper.querySelector("input, select, textarea");
+      }
+
       document
         .getElementById("previewForm")
         .addEventListener("submit", function (e) {
           e.preventDefault();
           var wrappers = document.querySelectorAll("#previewFields .fd-field");
+          var firstInvalid = null;
+          var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
           for (var i = 0; i < wrappers.length; i++) {
-            if (wrappers[i].style.display === "none") continue;
-            var reqEl = wrappers[i].querySelector("[required]");
-            if (reqEl) {
-              var missing =
-                reqEl.type === "checkbox"
-                  ? !reqEl.checked
-                  : !String(reqEl.value || "").trim();
-              if (missing) {
-                reqEl.focus();
-                return;
+            var w = wrappers[i];
+            w.classList.remove("has-error");
+            var errEl = w.querySelector(".fd-error");
+            if (errEl) {
+              errEl.textContent = "";
+              errEl.classList.remove("visible");
+            }
+            if (w.style.display === "none") continue;
+
+            var type = w.dataset.fieldType || "text";
+            var labelText = w.dataset.fieldLabel || "This field";
+            var isRequired = w.dataset.required === "true";
+
+            if (type === "radio") {
+              var checkedRadio = w.querySelector('input[type="radio"]:checked');
+              if (isRequired && !checkedRadio) {
+                var target = showFieldError(
+                  w,
+                  "Please select an option for " + labelText + ".",
+                  w.querySelector('input[type="radio"]'),
+                );
+                if (!firstInvalid) firstInvalid = target;
+              }
+              continue;
+            }
+
+            if (type === "checkbox") {
+              var allCbs = w.querySelectorAll('input[type="checkbox"]');
+              var checkedCb = w.querySelector('input[type="checkbox"]:checked');
+              if (isRequired && !checkedCb) {
+                var cbMsg =
+                  allCbs.length > 1
+                    ? "Please select at least one option for " + labelText + "."
+                    : labelText + " is required.";
+                var cbTarget = showFieldError(w, cbMsg, allCbs[0]);
+                if (!firstInvalid) firstInvalid = cbTarget;
+              }
+              continue;
+            }
+
+            var inputEl = w.querySelector("input, select, textarea");
+            var val = inputEl ? String(inputEl.value || "").trim() : "";
+
+            if (isRequired && !val) {
+              var reqTarget = showFieldError(
+                w,
+                labelText + " is required.",
+                inputEl,
+              );
+              if (!firstInvalid) firstInvalid = reqTarget;
+              continue;
+            }
+
+            if (!val) continue;
+
+            if (type === "email" && !emailRegex.test(val)) {
+              var emailTarget = showFieldError(
+                w,
+                "Please provide a valid email address.",
+                inputEl,
+              );
+              if (!firstInvalid) firstInvalid = emailTarget;
+              continue;
+            }
+
+            if (type === "url") {
+              try {
+                new URL(val);
+              } catch (err) {
+                var urlTarget = showFieldError(
+                  w,
+                  "Please provide a valid URL.",
+                  inputEl,
+                );
+                if (!firstInvalid) firstInvalid = urlTarget;
+                continue;
               }
             }
+
+            if (type === "number" && isNaN(Number(val))) {
+              var numTarget = showFieldError(
+                w,
+                labelText + " must be a number.",
+                inputEl,
+              );
+              if (!firstInvalid) firstInvalid = numTarget;
+            }
           }
+
+          if (firstInvalid) {
+            firstInvalid.focus();
+            return;
+          }
+
           document.getElementById("previewFields").style.display = "none";
           document.getElementById("submitBtn").style.display = "none";
           document.getElementById("successMsg").classList.add("visible");
