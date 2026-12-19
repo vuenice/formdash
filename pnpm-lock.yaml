@@ -179,34 +179,6 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
-  apps/demo:
-    dependencies:
-      '@vuenice/formdash-core':
-        specifier: ^0.2.0
-        version: link:../../packages/core
-      '@vuenice/formdash-pro':
-        specifier: ^0.1.0
-        version: link:../../packages/pro
-      astro:
-        specifier: ^7.4.13
-        version: 7.5.1(@types/node@26.6.6)(esbuild@0.28.2)(yaml@2.9.1)
-    devDependencies:
-      '@astrojs/node':
-        specifier: ^11.1.14
-        version: 11.2.0(astro@7.5.1(@types/node@26.6.6)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)
-      '@types/better-sqlite3':
-        specifier: ^9.6.0
-        version: 9.6.0
-      better-sqlite3:
-        specifier: ^13.2.0
-        version: 13.2.0
-      kysely:
-        specifier: ^0.29.9
-        version: 0.29.9
-      zod:
-        specifier: ^4.6.7
-        version: 4.6.7
-
   apps/my-emdash-site:
     dependencies:
       '@astrojs/cloudflare':
@@ -269,7 +241,7 @@ importers:
   packages/pro:
     dependencies:
       '@vuenice/formdash-core':
-        specifier: 0.2.1
+        specifier: 0.2.2
         version: link:../core
       zod:
         specifier: ^4.6.7
@@ -394,11 +366,6 @@ packages:
 
   '@astrojs/markdown-satteri@0.5.0':
     resolution: {integrity: sha512-8uLrQ2oQABeQRyX12y3nGNhcsKb8VTw6y82v3WA4M/AD6yRYrs1eDako7DpTKS0V1Vi4MfC4SwTxQEhBsOCmbQ==}
-
-  '@astrojs/node@11.2.0':
-    resolution: {integrity: sha512-uWqeaFlf/nHzxaP7locdB3AcLjCleGonbaSzRvWO1apqRs7wnkcUa9ChJYJzIVmsvGpI6N3NFtsBrkL3Ryd1EQ==}
-    peerDependencies:
-      astro: ^7.5.0
 
   '@astrojs/prism@4.1.2':
     resolution: {integrity: sha512-jMrUEpFDarDO1KWPvVc9eSa8DSfwBlwEOHwX+8zvZQpiqXRGDxFnOXHsYqV6DP7w+0qIgTr98gS1GdQlm8ypWg==}
@@ -2097,9 +2064,6 @@ packages:
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
 
-  '@types/better-sqlite3@9.6.0':
-    resolution: {integrity: sha512-ZEEwBSgMu7GYJOynoagg5X9JbxfL6dTJDsgViJIqh67jV44kyOr9RXfmFjLK5rzC4MWssP06t9hu/JwGDnUbCg==}
-
   '@types/estree-jsx@1.0.5':
     resolution: {integrity: sha512-52CcUVNFyfb1A2ALocQw/Dd1BQFNmSdkuC3BkZ6iqhdMfQz7JWOFRuJFloOzjk+6WijU56m9oKXFAXc7o3Towg==}
 
@@ -2424,10 +2388,6 @@ packages:
 
   bail@2.0.2:
     resolution: {integrity: sha512-0xO6mYd7JB2YesxDKplafRpsiOzPt9V02ddPCLbY1xYGPOX24NTyN50qnUxgCPcSoYMhKpAuBTjQoRZCAkUDRw==}
-
-  better-sqlite3@13.2.0:
-    resolution: {integrity: sha512-Z8Q/9x/uNyKxA1v4FNodyItRVRw1TeKBrmj32JhxhR0ceNcBY+wMobt/Bv7M7TzwPAXjnZRtNaEsATnUZSKWZQ==}
-    engines: {node: '>=22'}
 
   blurhash@2.0.5:
     resolution: {integrity: sha512-cRygWd7kGBQO3VEhPiTgq4Wc43ctsM+o46urrmPOiuAe+07fzlSB9OJVdpgDL0jPqXUVQ9ht7aq7kxOeJHRK+w==}
@@ -3344,10 +3304,6 @@ packages:
 
   nlcst-to-string@4.0.0:
     resolution: {integrity: sha512-YKLBCcUYKAg0FNlOBT6aI91qFmSiFKiluk655WzPF+DDMA02qIyy8uiRqI8QXtcFpEvll12LpL5MXqEmAZ+dcA==}
-
-  node-addon-api@8.9.2:
-    resolution: {integrity: sha512-VijLXbi3UACN69I0JVXJsX4tjACjNoQDgv2gTF6sx2wWEi8tkSg2eX8p5gSIFi8z2+DL3oHmY6OyKce38SDolg==}
-    engines: {node: ^18 || ^20 || >= 21}
 
   node-domexception@1.0.0:
     resolution: {integrity: sha512-/jKZoMpw0F8GRwl4/eLROPA3cfcXtLApP0QzLmUT/HuPCZWyB7IY9ZrMeKw2O/nFIqPQB3PVM9aYm0F312AXDQ==}
@@ -4476,14 +4432,6 @@ snapshots:
       '@astrojs/prism': 4.1.2
       github-slugger: 2.0.0
       satteri: 0.11.7
-
-  '@astrojs/node@11.2.0(astro@7.5.1(@types/node@26.6.6)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)':
-    dependencies:
-      '@astrojs/internal-helpers': 0.14.0
-      astro: 7.5.1(@types/node@26.6.6)(esbuild@0.28.2)(yaml@2.9.1)
-      send: 1.2.1(supports-color@10.2.2)
-    transitivePeerDependencies:
-      - supports-color
 
   '@astrojs/prism@4.1.2':
     dependencies:
@@ -6157,10 +6105,6 @@ snapshots:
     dependencies:
       tslib: 2.9.1
 
-  '@types/better-sqlite3@9.6.0':
-    dependencies:
-      '@types/node': 26.6.6
-
   '@types/estree-jsx@1.0.5':
     dependencies:
       '@types/estree': 1.0.11
@@ -6506,10 +6450,6 @@ snapshots:
   axobject-query@4.1.0: {}
 
   bail@2.0.2: {}
-
-  better-sqlite3@13.2.0:
-    dependencies:
-      node-addon-api: 8.9.2
 
   blurhash@2.0.5: {}
 
@@ -7458,8 +7398,6 @@ snapshots:
   nlcst-to-string@4.0.0:
     dependencies:
       '@types/nlcst': 2.0.3
-
-  node-addon-api@8.9.2: {}
 
   node-domexception@1.0.0: {}
 
