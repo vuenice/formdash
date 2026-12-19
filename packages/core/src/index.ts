@@ -6,5 +6,6 @@ export * from './client/runtime.js';
 export * from './demo/sample-form.js';
 export * from './demo/templates.js';
 export * from './integration.js';
+export { configureTelemetry } from './telemetry.js';
 export { default } from './plugin.js';
 export * from './types/index.js';
