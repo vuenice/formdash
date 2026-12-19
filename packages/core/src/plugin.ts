@@ -37,8 +37,8 @@ export interface EmDashRouteContext {
 export const formdashPlugin = {
     id: 'formdash',
     displayName: 'Formdash Form Builder',
-    description: 'Drag-and-drop form builder with conditional logic and multi-step forms for EmDash',
-    version: '0.2.2',
+    description: 'Visual form builder with validation, templates, and persistent storage for EmDash',
+    version: '0.2.1',
     entrypoint: '@vuenice/formdash-core',
     format: 'standard' as const,
     capabilities: ['network:request', 'email:send', 'content:read', 'content:write'],

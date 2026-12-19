@@ -1,6 +1,6 @@
 {
   "name": "@vuenice/formdash-core",
-  "version": "0.2.2",
+  "version": "0.2.1",
   "description": "Core engine and EmDash CMS plugin for Formdash",
   "type": "module",
   "main": "./dist/index.js",
@@ -26,7 +26,7 @@
   ],
   "scripts": {
     "prebuild": "node ../../scripts/sync-types.mjs core",
-    "build": "tsc",
+    "build": "node init && tsc",
     "pretypecheck": "node ../../scripts/sync-types.mjs core",
     "typecheck": "tsc --noEmit",
     "clean": "rimraf dist"
