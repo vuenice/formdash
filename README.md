@@ -24,7 +24,7 @@
 
 **Formdash** is a modular form builder plugin for **EmDash CMS** featuring a 3-column Visual Form Studio, starter templates, persistent form storage, live dynamic preview, and server-side submission handling.
 
-> **Note:** The root repository is a private monorepo workspace and is not published to npm. Only `@vuenice/formdash-core` and `@formdash/types` are published as npm packages from this repository.
+> **Note:** The root repository is a private monorepo workspace and is not published to npm. Only `@vuenice/formdash-core` is published as npm packages from this repository.
 
 ### Key Features
 
@@ -41,7 +41,7 @@
 | Path / Package | Published to npm | Description |
 | :--- | :---: | :--- |
 | [`@vuenice/formdash-core`](./packages/core) | Yes | EmDash plugin entrypoint, Block Kit admin UI, Visual Studio &amp; Preview routes, `<Formdash />` component, D1 migrations, submission validator/handler, and opt-out telemetry. |
-| [`@formdash/types`](./packages/types) | Yes | Shared Zod schemas and TypeScript models (`FormDefinition`, `FormField`, `ConditionalRule`, `FormSubmissionEntry`). |
+| [`@formdash/types`](./packages/types) | No | Shared Zod schemas and TypeScript models (`FormDefinition`, `FormField`, `ConditionalRule`, `FormSubmissionEntry`). |
 | [`workers/telemetry`](./workers/telemetry) | No | Cloudflare Worker proxy forwarding anonymous telemetry to PostHog (EU) and syncing daily npm download counts via Cron Trigger. |
 
 ---
@@ -51,9 +51,9 @@
 ### 1. Install in Your EmDash Project
 
 ```bash
-pnpm add @vuenice/formdash-core @formdash/types
+pnpm add @vuenice/formdash-core
 # or
-npm install @vuenice/formdash-core @formdash/types
+npm install @vuenice/formdash-core
 ```
 
 ### 2. Integrate with EmDash (`astro.config.mjs`)
@@ -162,4 +162,4 @@ pnpm dev        # Start development watchers
 
 ## License
 
-[MIT](./LICENSE) © [Swapnil Maheshwari](https://github.com/Swapnil-Maheshwari)
+[MIT](./LICENSE) © [Swapnil Maheshwari]
