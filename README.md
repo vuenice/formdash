@@ -162,4 +162,4 @@ pnpm dev        # Start development watchers
 
 ## License
 
-[MIT](./LICENSE) © [Swapnil Maheshwari](https://github.com/Swapnil-Maheshwari)
+[MIT](./LICENSE) © [Swapnil Maheshwari]
