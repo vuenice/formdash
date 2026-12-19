@@ -51,8 +51,37 @@ export function validateSubmission(
         if(field.type === 'email' && typeof value === 'string') {
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             if(!emailRegex.test(value)) {
-                errors[field.name] =  'Plaese provide a valid email address.';
+                errors[field.name] =  field.validation.customErrorMessage || 'Please provide a valid email address.';
                 continue;
+            }
+        }
+
+        // URL Validation
+        if (field.type === 'url' && typeof value === 'string') {
+            try {
+                new URL(value);
+            } catch {
+                errors[field.name] = field.validation.customErrorMessage || 'Please provide a valid URL.';
+                continue;
+            }
+        }
+
+        // String length & pattern validation
+        if (typeof value === 'string' && field.type !== 'number') {
+            if (field.validation.min !== undefined && value.length < field.validation.min) {
+                errors[field.name] = field.validation.customErrorMessage || `${field.label} must be atleast ${field.validation.min} characters.`;
+                continue;
+            }
+            if (field.validation.max !== undefined && value.length > field.validation.max) {
+                errors[field.name] = field.validation.customErrorMessage || `${field.label} must be at most ${field.validation.max} characters.`;
+                continue;
+            }
+            if (field.validation.pattern) {
+                const regex = new RegExp(field.validation.pattern);
+                if (!regex.test(value)) {
+                    errors[field.name] = field.validation.customErrorMessage || `${field.label} format is invalid.`;
+                    continue;
+                }
             }
         }
 
