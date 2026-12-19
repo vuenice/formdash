@@ -1,6 +1,6 @@
 {
   "name": "@formdash/types",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shared TypeScript definitions and Zod schemas for Formdash",
   "type": "module",
   "main": "./dist/index.js",

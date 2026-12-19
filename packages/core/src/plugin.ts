@@ -38,7 +38,7 @@ export const formdashPlugin = {
     id: 'formdash',
     displayName: 'Formdash Form Builder',
     description: 'Drag-and-drop form builder with conditional logic and multi-step forms for EmDash',
-    version: '0.2.0',
+    version: '0.2.2',
     entrypoint: '@vuenice/formdash-core',
     format: 'standard' as const,
     capabilities: ['network:request', 'email:send', 'content:read', 'content:write'],
