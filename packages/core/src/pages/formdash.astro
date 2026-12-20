@@ -772,6 +772,10 @@
             <span>Dropdown</span>
             <span class="plus">+</span>
           </div>
+          <div class="palette-item" onclick="addField('radio', 'Radio Choice')">
+            <span>Radio</span>
+            <span class="plus">+</span>
+          </div>
           <div class="palette-item" onclick="addField('number', 'Number')">
             <span>Number</span>
             <span class="plus">+</span>
@@ -925,9 +929,19 @@
           const pv =
             field.type === "select"
               ? "Select an option..."
-              : field.type === "textarea"
-                ? "Enter text..."
-                : field.placeholder || "User input...";
+              : field.type === "radio" || field.type === "checkbox"
+                ? (Array.isArray(field.options) && field.options.length
+                    ? field.options
+                    : ["Option 1", "Option 2"]
+                  )
+                    .map(
+                      (o) =>
+                        (field.type === "checkbox" ? "☐ " : "○ ") + o,
+                    )
+                    .join("   ")
+                : field.type === "textarea"
+                  ? "Enter text..."
+                  : field.placeholder || "User input...";
           card.innerHTML =
             '<div class="field-card-header">' +
             '<span class="field-card-label">' +
@@ -963,7 +977,11 @@
           required: false,
           placeholder: "",
         };
-        if (type === "select")
+        if (
+          type === "select" ||
+          type === "radio" ||
+          type === "checkbox"
+        )
           newField.options = ["Option 1", "Option 2", "Option 3"];
         fields.push(newField);
         selectedFieldId = newId;
@@ -1060,7 +1078,11 @@
           '<div class="insp-row"><label class="insp-label">Label</label><input class="insp-input" type="text" id="editLabel" value="' +
           (field.label || "").replace(/"/g, "&quot;") +
           '" /></div>';
-        if (field.type !== "select") {
+        var hasOptions =
+          field.type === "select" ||
+          field.type === "radio" ||
+          field.type === "checkbox";
+        if (!hasOptions) {
           html +=
             '<div class="insp-row"><label class="insp-label">Placeholder</label><input class="insp-input" type="text" id="editPlaceholder" value="' +
             (field.placeholder || "").replace(/"/g, "&quot;") +
@@ -1072,12 +1094,19 @@
           '" disabled /></div>';
         html += "</div></div>";
 
-        if (field.type === "select") {
+        if (hasOptions) {
           if (!Array.isArray(field.options)) {
             field.options = ["Option 1", "Option 2", "Option 3"];
           }
           html += '<div class="insp-card">';
-          html += '<div class="insp-card-head">Dropdown Options</div>';
+          html +=
+            '<div class="insp-card-head">' +
+            (field.type === "radio"
+              ? "Radio Options"
+              : field.type === "checkbox"
+                ? "Checkbox Options"
+                : "Dropdown Options") +
+            "</div>";
           html += '<div class="insp-card-body">';
           html +=
             '<div id="optionsList" style="display: flex; flex-direction: column;gap: 8px;">';
@@ -1104,18 +1133,6 @@
             '<p class="insp-hint">Changes sync automatically to Live Preview.</p>';
           html += "</div></div>";
         }
-
-        html += '<div class="insp-card">';
-        html += '<div class="insp-card-head">Behavior</div>';
-        html += '<div class="insp-card-body">';
-        html += '<div class="insp-toggle-row">';
-        html += '<span class="insp-toggle-label">Required field</span>';
-        html +=
-          '<label class="toggle"><input type="checkbox" id="toggleReq"' +
-          (field.required ? " checked" : "") +
-          ' /><span class="toggle-slider"></span></label>';
-        html += "</div>";
-        html += "</div></div>";
         html += "</div>";
 
         // Validation panel
@@ -1169,19 +1186,34 @@
             var pvEl = document.querySelector(
               ".field-card.selected .field-preview-input",
             );
-            if (pvEl && field.type !== "select" && field.type !== "textarea") {
+            if (pvEl && !hasOptions && field.type !== "textarea") {
               pvEl.textContent = field.placeholder || "User input...";
             }
             persistDraft();
           });
         }
 
-        // Dropdown Options events
-        if (field.type === "select") {
+        // Select / Radio / Checkbox Options events
+        if (hasOptions) {
+          var syncChoiceCanvasPreview = function () {
+            if (field.type !== "radio" && field.type !== "checkbox") return;
+            var glyph = field.type === "checkbox" ? "☐ " : "○ ";
+            var pvEl = document.querySelector(
+              ".field-card.selected .field-preview-input",
+            );
+            if (pvEl) {
+              pvEl.textContent = field.options
+                .map(function (o) {
+                  return glyph + o;
+                })
+                .join("   ");
+            }
+          };
           document.querySelectorAll(".option-input").forEach(function (inp) {
             inp.addEventListener("input", function (e) {
               var idx = Number(e.target.getAttribute("data-opt-index"));
               field.options[idx] = e.target.value;
+              syncChoiceCanvasPreview();
               persistDraft();
             });
           });
@@ -1189,10 +1221,17 @@
             btn.addEventListener("click", function (e) {
               var idx = Number(e.currentTarget.getAttribute("data-opt-index"));
               if (field.options.length <= 1) {
-                showToast("Dropdown must have atleast 1 option");
+                var fieldName =
+                  field.type === "radio"
+                    ? "Radio field"
+                    : field.type === "checkbox"
+                      ? "Checkbox field"
+                      : "Dropdown";
+                showToast(fieldName + " must have at least 1 option");
                 return;
               }
               field.options.splice(idx, 1);
+              syncChoiceCanvasPreview();
               persistDraft();
               renderInspector();
             });
@@ -1201,6 +1240,7 @@
           if (addOptBtn) {
             addOptBtn.addEventListener("click", function () {
               field.options.push("Option " + (field.options.length + 1));
+              syncChoiceCanvasPreview();
               persistDraft();
               renderInspector();
               var inputs = document.querySelectorAll(".option-input");
@@ -1209,28 +1249,19 @@
           }
         }
 
-        var syncRequired = function (e) {
-          field.required = e.target.checked;
-          var other =
-            e.target.id === "toggleReq"
-              ? document.getElementById("toggleReqV")
-              : document.getElementById("toggleReq");
-          if (other) other.checked = field.required;
-          var sel = document.querySelector(
-            ".field-card.selected .field-card-label",
-          );
-          if (sel)
-            sel.innerHTML =
-              field.label +
-              (field.required ? '<span class="required-mark">*</span>' : "");
-          persistDraft();
-        };
-        document
-          .getElementById("toggleReq")
-          .addEventListener("change", syncRequired);
         document
           .getElementById("toggleReqV")
-          .addEventListener("change", syncRequired);
+          .addEventListener("change", function (e) {
+            field.required = e.target.checked;
+            var sel = document.querySelector(
+              ".field-card.selected .field-card-label",
+            );
+            if (sel)
+              sel.innerHTML =
+                field.label +
+                (field.required ? '<span class="required-mark">*</span>' : "");
+            persistDraft();
+          });
       }
 
       // ================================================================

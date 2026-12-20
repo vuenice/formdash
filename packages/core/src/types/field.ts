@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const FieldTypeSchema = z.enum([
     'text',
     'email',
+    'url',
     'phone',
     'number',
     'textarea',

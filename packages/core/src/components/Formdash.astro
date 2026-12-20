@@ -57,18 +57,68 @@ const {
                   <option value={opt.value}>{opt.label}</option>
                 ))}
               </select>
+            ) : field.type === "radio" ? (
+              <div
+                class="formdash-radio-group"
+                role="radiogroup"
+                aria-labelledby={field.id}
+              >
+                {(field.options || []).map((opt: any, i: number) => (
+                  <label for={`${field.id}_${i}`} class="formdash-choice-label">
+                    <input
+                      type="radio"
+                      id={`${field.id}_${i}`}
+                      name={field.name}
+                      value={opt.value}
+                      required={field.validation?.required && i === 0}
+                    />
+                    <span>{opt.label}</span>
+                  </label>
+                ))}
+              </div>
+            ) : field.type === "checkbox" ? (
+              field.options && field.options.length > 0 ? (
+                <div class="formdash-radio-group">
+                  {field.options.map((opt: any, i: number) => (
+                    <label
+                      for={`${field.id}_${i}`}
+                      class="formdash-choice-label"
+                    >
+                      <input
+                        type="checkbox"
+                        name={field.name}
+                        id={`${field.id}_${i}`}
+                        value={opt.value}
+                      />
+                      <span>{opt.label}</span>
+                    </label>
+                  ))}
+                </div>
+              ) : (
+                <label for={field.id} class="formdash-choice-label">
+                  <input
+                    type="checkbox"
+                    id={field.id}
+                    name={field.name}
+                    required={field.validation?.required}
+                  />
+                  <span>{field.placeholder || "Yes, I confirm"}</span>
+                </label>
+              )
             ) : (
               <input
-                type={field.type}
+                type={field.type === "phone" ? "tel" : field.type}
                 name={field.name}
                 id={field.id}
                 placeholder={field.placeholder}
                 required={field.validation?.required}
               />
             )}
+            <span class="field-error" data-error-for={field.name}></span>
           </div>
         );
       })}
+      <div class="formdash-form-error hidden" role="alert"></div>
       <button type="submit" class="formdash-btn-submit">
         {form.settings.submitButtonText || "Submit"}
       </button>
@@ -186,6 +236,44 @@ const {
     border-radius: 0.5rem;
     border: 1px solid #a7f3d0;
     text-align: center;
+  }
+  .formdash-radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+  }
+  .formdash-choice-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 400;
+    cursor: pointer;
+    margin-bottom: 0;
+  }
+  .formdash-choice-label input[type="radio"],
+  .formdash-choice-label input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+  }
+  .formdash-field.has-error input,
+  .formdash-field.has-error select,
+  .formdash-field.has-error textarea {
+    border-color: #ef4444;
+  }
+  .field-error {
+    color: #ef4444;
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+    min-height: 0;
+  }
+  .formdash-form-error {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    padding: 0.75rem 1rem;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
   }
 </style>
 

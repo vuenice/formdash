@@ -4,6 +4,10 @@ import { recordTelemetryUsage } from './telemetry.js';
 
 export interface BlockKitResponse {
     blocks: Array<Record<string, any>>;
+    toast?: {
+        type: 'success' | 'error' | 'info';
+        message: string;
+    };
 }
 
 export interface EmDashRouteContext {
@@ -33,8 +37,8 @@ export interface EmDashRouteContext {
 export const formdashPlugin = {
     id: 'formdash',
     displayName: 'Formdash Form Builder',
-    description: 'Drag-and-drop form builder with conditional logic and multi-step forms for EmDash',
-    version: '0.2.0',
+    description: 'Visual form builder with validation, templates, and persistent storage for EmDash',
+    version: '0.2.1',
     entrypoint: '@vuenice/formdash-core',
     format: 'standard' as const,
     capabilities: ['network:request', 'email:send', 'content:read', 'content:write'],
@@ -92,12 +96,26 @@ export const formdashPlugin = {
                 }
 
                 let renamingForm = null;
+                let renameError = '';
+                let toast: BlockKitResponse['toast'];
                 if (input.type === 'block_action' && input.action_id === 'form_menu') {
-                    const [action, formId] = String(input.value || '').split(':');
+                    const rawVal = String(input.value || '');
+                    const sep = rawVal.indexOf(':');
+                    const action = sep === -1 ? rawVal : rawVal.slice(0, sep);
+                    const formId = sep === -1 ? '' : rawVal.slice(sep + 1);
                     if (action === 'copy') copiedForm = await duplicateSavedForm(ctx, formId);
-                    if (action === 'rename') renamingForm = await getSavedForm(ctx, formId);
+                    if (action === 'rename') {
+                        renamingForm = await getSavedForm(ctx, formId);
+                        if (!renamingForm) {
+                            toast = { type: 'error', message: 'Form not found. Please refresh and try again.' };
+                        }
+                    }
                     if (action === 'reset') await resetSavedForm(ctx, formId);
                     if (action === 'delete') await deleteSavedForm(ctx, formId);
+                }
+
+                if (input.type === 'block_action' && input.action_id === 'cancel_rename') {
+                    renamingForm = null;
                 }
 
                 let isImporting = false;
@@ -106,9 +124,19 @@ export const formdashPlugin = {
                     isImporting = true;
                 }
                 if (input.type === 'form_submit' && input.action_id?.startsWith('submit_rename:')) {
-                    const formId = input.action_id.replace('submit_rename:', '');
-                    const newTitle = String(input.values?.new_title || '');
-                    await renameSavedForm(ctx, formId, newTitle);
+                    const formId = input.action_id.slice('submit_rename:'.length);
+                    const newTitle = String(input.values?.new_title || '').trim();
+                    if (!newTitle) {
+                        renamingForm = await getSavedForm(ctx, formId);
+                        renameError = 'Form name cannot be empty.';
+                    } else {
+                        const updated = await renameSavedForm(ctx, formId, newTitle);
+                        if (updated) {
+                            toast = { type: 'success', message: `Renamed to "${updated.title}".` };
+                        } else {
+                            toast = { type: 'error', message: 'Could not rename form. Please try again.' };
+                        }
+                    }
                 }
                 if (input.type === 'form_submit' && input.action_id === 'submit_import') {
                     try {
@@ -178,23 +206,7 @@ export const formdashPlugin = {
                     });
                 }
 
-                // 2. Inline Rename Form Block
-                if (renamingForm) {
-                    blocks.push({
-                        type: 'form',
-                        submit: { label: 'Save Name', action_id: `submit_rename:${renamingForm.id}` },
-                        fields: [
-                            {
-                                type: 'text_input',
-                                action_id: 'new_title',
-                                label: `Rename "${renamingForm.title}"`,
-                                initial_value: renamingForm.title,
-                            },
-                        ],
-                    });
-                }
-
-                // 3. Inline Import JSON Form Block
+                // 2. Inline Import JSON Form Block
                 if (isImporting) {
                     if (importError) {
                         blocks.push({
@@ -274,6 +286,39 @@ export const formdashPlugin = {
                     type: 'header',
                     text: 'My Forms'
                 });
+                // Inline Rename Form Block (rendered right above My Forms so it is immediately visible)
+                if (renamingForm) {
+                    blocks.push({
+                        type: 'banner',
+                        variant: renameError ? 'error' : 'info',
+                        title: renameError ? 'Invalid Form Name' : `Renaming "${renamingForm.title || 'Untitled Form'}"`,
+                        description: renameError || 'Enter a new name below and click Save Name.',
+                    });
+                    blocks.push({
+                        type: 'form',
+                        block_id: `rename_form:${renamingForm.id}`,
+                        submit: { label: 'Save Name', action_id: `submit_rename:${renamingForm.id}` },
+                        fields: [
+                            {
+                                type: 'text_input',
+                                action_id: 'new_title',
+                                label: 'New Form Name',
+                                placeholder: 'Enter form name...',
+                                initial_value: String(renamingForm.title || ''),
+                            },
+                        ],
+                    });
+                    blocks.push({
+                        type: 'actions',
+                        elements: [
+                            {
+                                type: 'button',
+                                action_id: 'cancel_rename',
+                                label: 'Cancel',
+                            },
+                        ],
+                    });
+                }
                 if (savedForms.length === 0) {
                     blocks.push({
                         type: 'empty',
@@ -352,7 +397,7 @@ export const formdashPlugin = {
                         })),
                     });
                 }
-                return { blocks };
+                return toast ? { blocks, toast } : { blocks };
             }
         },
         'forms-get': {

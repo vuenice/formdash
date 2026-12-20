@@ -120,11 +120,21 @@ formdashIntegration({
 
 ---
 
-## Anonymous Telemetry
+## Anonymous Telemetry & Data Declaration
 
-Formdash collects minimal, anonymous build-time usage telemetry (package version, OS/Node version, which Formdash functions and field types are used—never form titles, field labels, user submissions, or IPs).
+`@vuenice/formdash-core` collects minimal, anonymous build & feature-usage telemetry during Node.js builds/plugin usage to help improve the package.
 
-You can disable telemetry at any time:
+### What Is Collected
+- **Lifecycle event:** `pkg_init`, `feature_used`, or `build_completed`
+- **Anonymous project ID:** Random ID cached locally in `node_modules/.cache/formdash/telemetry-id`
+- **Environment metadata:** Package name/version, `is_ci` boolean, Node.js version, OS platform
+- **Feature usage:** Names of exported Formdash functions called (e.g. `validateSubmission`, `handleFormDashSubmit`) and field types used (e.g. `text`, `email`, `select`), plus boolean integration flags (`customStudioRoute`, `customPreviewRoute`)
+
+### What Is Never Collected
+- Never collects form titles, field labels, user submission payloads, emails, file paths, git remotes, site URLs, or IP addresses (`$geoip_disable: true`, `$ip: null`).
+- Never runs in end-user browsers or unit tests (`VITEST` / `JEST_WORKER_ID`).
+
+### How to Opt Out
 - Set `telemetry: false` in `formdashIntegration({ telemetry: false })`
 - Or set `DO_NOT_TRACK=1` or `FORMDASH_TELEMETRY_DISABLED=1` in your environment.
 
@@ -136,7 +146,6 @@ Formdash follows a modular monorepo architecture:
 
 - **`@formdash/types`**: Shared Zod schemas and TypeScript interfaces.
 - **`@vuenice/formdash-core`**: Studio UI, Astro router injection, Kysely database migrations, submission validator, and runtime.
-- **`@formdash/pro`**: Advanced field types (Stripe payments, signature pads, file uploads).
 
 ---
 
